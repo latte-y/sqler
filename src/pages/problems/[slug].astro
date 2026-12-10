@@ -1,0 +1,243 @@
+---
+import { render } from 'astro:content';
+import { Code } from 'astro:components';
+import Base from '../../layouts/Base.astro';
+import AffiliateSlot from '../../components/AffiliateSlot.astro';
+import SchemaTables from '../../components/SchemaTables.astro';
+import Hints from '../../components/Hints';
+import Workspace from '../../components/Workspace';
+import ProblemNav, { ProblemNavButton, type NavCourse } from '../../components/ProblemNav';
+import { COURSES, COURSE_BY_ID, DATASET_LABEL, DIFFICULTY_LABEL } from '../../data/courses';
+import { getAllProblems, getOrderedProblems } from '../../lib/problems';
+import { computeExpectedAll } from '../../lib/build/problem-data';
+import { getDatasetInfo } from '../../lib/build/dataset-info';
+import { renderMarkdown } from '../../lib/build/markdown';
+
+export async function getStaticPaths() {
+  const problems = await getAllProblems();
+  return problems.map((p) => ({ params: { slug: p.slug }, props: { entry: p.entry } }));
+}
+
+const { entry } = Astro.props;
+const slug = Astro.params.slug as string;
+const data = entry.data;
+const course = COURSE_BY_ID[data.course];
+
+// ビルド時に Node 版 PGlite で期待結果（テストケースごと）・テーブル定義を計算する（データセット×ケースごとにインスタンスはキャッシュ）。
+// 画面に出す期待出力・テーブル定義はサンプルのみ。
+const [expectedCases, tables, statementHtml, { Content }, ordered] = await Promise.all([
+  computeExpectedAll(data),
+  getDatasetInfo(data.dataset),
+  renderMarkdown(data.statement),
+  render(entry),
+  getOrderedProblems(),
+]);
+
+// 前後の問題は、コースをまたいだ全体の並び順（コース順 → order）
+const idx = ordered.findIndex((p) => p.slug === slug);
+const prev = idx > 0 ? ordered[idx - 1] : undefined;
+const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : undefined;
+const navOrder = ordered.map((p) => ({
+  slug: p.slug,
+  title: p.entry.data.title,
+  courseId: p.entry.data.course,
+  difficulty: p.entry.data.difficulty,
+}));
+const navCourses: NavCourse[] = COURSES.map((c) => ({
+  id: c.id,
+  title: c.title,
+  problems: ordered
+    .filter((p) => p.entry.data.course === c.id)
+    .map((p) => ({ slug: p.slug, order: p.entry.data.order, title: p.entry.data.title })),
+}));
+
+const expected = expectedCases.sample;
+const PREVIEW_ROWS = 10;
+const previewRows = expected.rows.slice(0, PREVIEW_ROWS);
+const display = (v: unknown) => (v === null ? 'NULL' : String(v));
+const isNumber = (i: number) => [20, 21, 23, 700, 701, 1700].includes(expected.fields[i].dataTypeID);
+
+// 解答に登場するテーブルは最初から開いておく
+const answer = data.answers.postgres;
+const openTables = tables.filter((t) => new RegExp(`\\b${t.name}\\b`, 'i').test(answer)).map((t) => t.name);
+const editorSchema = Object.fromEntries(tables.map((t) => [t.name, t.columns.map((c) => c.name)]));
+
+const description = `${data.title}。${course.title}コースの${DIFFICULTY_LABEL[data.difficulty]}レベルの SQL 練習問題。ブラウザ上で SQL を実行して正誤を判定でき、解説付きです。`;
+const chipClass = { easy: 'chip-easy', medium: 'chip-medium', hard: 'chip-hard' }[data.difficulty];
+---
+
+<Base
+  title={data.title}
+  fullTitle={`${data.title}｜${data.tags[0].replace(/\s*SQL$/, "")}の SQL 練習問題 - sqler`}
+  description={description}
+  ogType="article"
+  ide
+>
+  <div class="flex flex-col gap-3 px-3 py-3 xl:grid xl:h-full xl:grid-cols-[auto_minmax(0,5fr)_minmax(0,6fr)] xl:gap-2 xl:p-2">
+    <ProblemNav client:load courses={navCourses} currentSlug={slug} />
+
+    <!-- 問題パネル: タブ「問題」「解説」。どちらの内容も HTML に含める（hidden で出し分ける） -->
+    <section aria-label="問題と解説" class="panel flex min-w-0 flex-col overflow-hidden xl:min-h-0" data-ptabs>
+      <div class="flex shrink-0 items-center justify-between gap-2 border-b border-ink-600 pr-2 pl-1.5">
+        <div role="tablist" aria-label="問題と解説" class="flex">
+          <button type="button" role="tab" id="tab-problem" class="tab" aria-selected="true" aria-controls="panel-problem" data-ptab="problem">問題</button>
+          <button type="button" role="tab" id="tab-explain" class="tab" aria-selected="false" aria-controls="panel-explain" tabindex="-1" data-ptab="explain">解説</button>
+        </div>
+        <ProblemNavButton client:load courses={navCourses} />
+      </div>
+
+      <div id="panel-problem" role="tabpanel" aria-labelledby="tab-problem" class="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-ppanel="problem">
+        <div class="space-y-7 p-5 sm:p-6">
+          <header>
+            <nav aria-label="パンくず" class="mono mb-3 text-xs text-mute">
+              <a href="/" class="text-mute hover:text-fg-strong">トップ</a>
+              <span aria-hidden="true"> / </span>
+              <a href={`/courses/${course.id}/`} class="text-mute hover:text-fg-strong">{course.title}</a>
+            </nav>
+            <h1 class="text-[1.65rem] leading-snug font-bold text-fg-strong">{data.title}</h1>
+            <p class="mt-3 flex flex-wrap items-center gap-1.5">
+              <span class:list={['chip', chipClass]}>{DIFFICULTY_LABEL[data.difficulty]}</span>
+              <span class="chip chip-tag">データ: {DATASET_LABEL[data.dataset]}</span>
+              {data.tags.map((t) => <span class="chip chip-tag">{t}</span>)}
+            </p>
+          </header>
+
+          <section aria-labelledby="statement-heading">
+            <h2 id="statement-heading" class="sr-only">問題文</h2>
+            <div class="prose max-w-none" set:html={statementHtml} />
+          </section>
+
+          <section aria-labelledby="expected-heading">
+            <h2 id="expected-heading" class="mb-2 text-sm font-bold text-fg-strong">期待される出力</h2>
+            <div class="table-scroll">
+              <table class="data-table">
+                <caption class="sr-only">期待される出力</caption>
+                <thead>
+                  <tr>{expected.fields.map((f) => <th scope="col">{f.name}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {
+                    previewRows.map((row) => (
+                      <tr>
+                        {row.map((v, i) => (
+                          <td class:list={[v === null && 'is-null', v !== null && isNumber(i) && 'is-num']}>
+                            {display(v)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="mono mt-1.5 text-xs text-mute">
+              ({expected.rows.length} {expected.rows.length === 1 ? 'row' : 'rows'}){expected.rows.length > PREVIEW_ROWS && ` 先頭 ${PREVIEW_ROWS} 行を表示`}
+            </p>
+            <p class="mt-1 text-xs text-mute">
+              {data.ordered ? '行の並び順も採点されます。' : '行の並び順は採点されません。'}列名は採点されません。
+            </p>
+          </section>
+
+          <section aria-labelledby="tables-heading">
+            <h2 id="tables-heading" class="mb-2 text-sm font-bold text-fg-strong">使うテーブル</h2>
+            <SchemaTables tables={tables} openTables={openTables} />
+          </section>
+
+          <Hints client:load slug={slug} hints={data.hints ?? []} />
+
+          <AffiliateSlot slot="problem" />
+
+          <nav aria-label="前後の問題" class="flex items-stretch justify-between gap-3 border-t border-ink-600 pt-5 text-sm">
+            {
+              prev ? (
+                <a href={`/problems/${prev.slug}/`} class="max-w-[48%] rounded-md border border-ink-600 bg-ink-900 px-3.5 py-2 text-fg no-underline hover:border-accent/60">
+                  <span class="mono block text-xs text-mute">← 前の問題</span>
+                  {prev.entry.data.title}
+                </a>
+              ) : (
+                <span />
+              )
+            }
+            {
+              next ? (
+                <a href={`/problems/${next.slug}/`} class="max-w-[48%] rounded-md border border-ink-600 bg-ink-900 px-3.5 py-2 text-right text-fg no-underline hover:border-accent/60">
+                  <span class="mono block text-xs text-mute">次の問題 →</span>
+                  {next.entry.data.title}
+                </a>
+              ) : (
+                <a href={`/courses/${course.id}/`} class="rounded-md border border-ink-600 bg-ink-900 px-3.5 py-2 text-right text-fg no-underline hover:border-accent/60">
+                  <span class="mono block text-xs text-mute">コース一覧へ</span>
+                  {course.title}コースの問題一覧
+                </a>
+              )
+            }
+          </nav>
+        </div>
+      </div>
+
+      <div id="panel-explain" role="tabpanel" aria-labelledby="tab-explain" class="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-ppanel="explain" hidden>
+        <div class="space-y-6 p-5 sm:p-6">
+          <div>
+            <h2 class="mb-2 text-sm font-bold text-fg-strong">模範解答（PostgreSQL）</h2>
+            <Code code={answer.trim()} lang="sql" theme="github-dark-default" wrap />
+          </div>
+          <div class="prose max-w-none">
+            <Content />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- エディタとコンソール -->
+    <div class="min-w-0 xl:min-h-0">
+      <Workspace
+        client:load
+        slug={slug}
+        title={data.title}
+        courseId={data.course}
+        courseTitle={course.title}
+        dataset={data.dataset}
+        ordered={data.ordered}
+        expectedCases={expectedCases}
+        schema={editorSchema}
+        order={navOrder}
+      />
+    </div>
+  </div>
+</Base>
+
+<script>
+  // 「問題」「解説」タブ（どちらの内容も HTML に含め、hidden で出し分ける）
+  const root = document.querySelector<HTMLElement>('[data-ptabs]');
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLElement>('[data-ptab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-ppanel]'));
+    const select = (id: string, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t.dataset.ptab === id;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      panels.forEach((p) => {
+        const on = p.dataset.ppanel === id;
+        p.hidden = !on;
+        if (on) p.scrollTop = 0;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t.dataset.ptab!));
+      t.addEventListener('keydown', (e) => {
+        let n = -1;
+        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') n = 0;
+        else if (e.key === 'End') n = tabs.length - 1;
+        if (n >= 0) {
+          e.preventDefault();
+          select(tabs[n].dataset.ptab!, true);
+        }
+      });
+    });
+  }
+</script>

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import MePage, { type MeCourse } from '../components/MePage';
+import { COURSES } from '../data/courses';
+import { getOrderedProblems } from '../lib/problems';
+
+const ordered = await getOrderedProblems();
+const difficulties = Object.fromEntries(ordered.map((p) => [p.slug, p.entry.data.difficulty]));
+const order = ordered.map((p) => ({
+  slug: p.slug,
+  title: p.entry.data.title,
+  courseId: p.entry.data.course,
+  difficulty: p.entry.data.difficulty,
+}));
+const courses: MeCourse[] = COURSES.map((c) => ({
+  id: c.id,
+  title: c.title,
+  slugs: ordered.filter((p) => p.entry.data.course === c.id).map((p) => p.slug),
+}));
+---
+
+<Base title="マイページ" description="sqler のレベル・XP・連続日数・コース別の進捗。データはお使いのブラウザにだけ保存されます。" noindex>
+  <h1 class="text-2xl font-bold text-fg-strong sm:text-3xl">マイページ</h1>
+  <p class="mono mb-6 mt-1 text-xs text-mute">進捗はこのブラウザの localStorage にだけ保存されています。</p>
+  <MePage client:load difficulties={difficulties} order={order} courses={courses} />
+</Base>

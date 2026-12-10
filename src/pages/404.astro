@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="ページが見つかりません" description="お探しのページは見つかりませんでした。" noindex>
+  <div class="py-16 text-center">
+    <p class="mono text-6xl font-bold text-ink-500">404</p>
+    <p class="mono mt-3 text-sm text-bad">ERROR: relation "this_page" does not exist</p>
+    <h1 class="mt-5 text-2xl font-bold text-fg-strong">ページが見つかりません</h1>
+    <p class="mt-2 text-mute">URL が間違っているか、ページが移動した可能性があります。</p>
+    <a href="/" class="btn btn-primary mt-6 !px-5 !py-2 no-underline">トップページへ</a>
+  </div>
+</Base>

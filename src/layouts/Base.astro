@@ -1,0 +1,84 @@
+---
+import '../styles/global.css';
+import HeaderStatus from '../components/HeaderStatus';
+import { getAllProblems } from '../lib/problems';
+
+interface Props {
+  /** ページ固有のタイトル（サイト名は付けない）。省略するとサイト名のみ。 */
+  title?: string;
+  /** 指定すると「{title} | SQL練習問題 sqler」の代わりにこの文字列を <title> にそのまま使う */
+  fullTitle?: string;
+  description: string;
+  /** 検索エンジンにインデックスさせない */
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  /** 問題ページ用の IDE 風レイアウト（xl 以上は画面の高さに収め、フッターは出さない） */
+  ide?: boolean;
+}
+
+const SITE_NAME = 'sqler';
+const { title, fullTitle: fullTitleProp, description, noindex = false, ogType = 'website', ide = false } = Astro.props;
+const maxW = 'max-w-6xl';
+// ヘッダーの XP 計算用（slug → 難易度）。旧データ（xp を持たない正解）の基本 XP の算出に使う
+const difficulties = Object.fromEntries((await getAllProblems()).map((p) => [p.slug, p.entry.data.difficulty]));
+const fullTitle = fullTitleProp ?? (title ? `${title} | SQL練習問題 ${SITE_NAME}` : `SQL練習問題 ${SITE_NAME}`);
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="ja" class:list={[ide && 'is-ide']}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0d12" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    {
+      ide && (
+        <script is:inline>
+          try{if(localStorage.getItem('sqler:v1:nav')==='rail')document.documentElement.dataset.nav='rail'}catch(e){}
+        </script>
+      )
+    }
+  </head>
+  <body class:list={['flex min-h-screen flex-col', ide && 'xl:h-dvh xl:min-h-0']}>
+    <header class="sticky top-0 z-30 h-12 shrink-0 border-b border-ink-600 bg-ink-950/95 backdrop-blur">
+      <div class:list={['mx-auto flex h-full items-center justify-between gap-3 px-4', ide ? 'max-w-none' : maxW]}>
+        <a href="/" class="flex items-baseline gap-0.5 text-lg font-bold tracking-tight text-fg-strong no-underline" aria-label="sqler トップページ">
+          <span class="mono">sqler</span><span class="mono text-accent" aria-hidden="true">=#</span><span
+            class="caret mono ml-0.5 inline-block h-4 w-[7px] translate-y-0.5 bg-accent"
+            aria-hidden="true"></span>
+        </a>
+        <div class="flex items-center gap-4">
+          <p class="hidden text-xs text-mute md:block">ブラウザで解く SQL 練習問題</p>
+          <HeaderStatus client:load difficulties={difficulties} />
+        </div>
+      </div>
+    </header>
+    <main class:list={['w-full flex-1', ide ? 'xl:min-h-0 xl:overflow-hidden' : ['mx-auto px-4 py-8 sm:py-10', maxW]]}>
+      <slot />
+    </main>
+    <footer class:list={['border-t border-ink-600 bg-ink-950', ide && 'xl:hidden']}>
+      <div class:list={['mx-auto px-4 py-6 text-sm text-mute', maxW]}>
+        <p>
+          SQL はあなたのブラウザの中だけで実行されます。入力した内容がサーバーに送信されることはありません。
+        </p>
+        <p class="mono mt-1 text-xs">&copy; sqler</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import AffiliateSlot from '../components/AffiliateSlot.astro';
+import HomeProgress from '../components/HomeProgress';
+import CourseProgress from '../components/CourseProgress';
+import { COURSES, DIFFICULTY_LABEL } from '../data/courses';
+import { getAllProblems, getOrderedProblems } from '../lib/problems';
+
+const problems = await getAllProblems();
+const ordered = await getOrderedProblems();
+const difficulties = Object.fromEntries(ordered.map((p) => [p.slug, p.entry.data.difficulty]));
+const order = ordered.map((p) => ({
+  slug: p.slug,
+  title: p.entry.data.title,
+  courseId: p.entry.data.course,
+  difficulty: p.entry.data.difficulty,
+}));
+const courses = COURSES.map((course) => {
+  const list = problems.filter((p) => p.entry.data.course === course.id);
+  const byDifficulty = (['easy', 'medium', 'hard'] as const).map((d) => ({
+    d,
+    n: list.filter((p) => p.entry.data.difficulty === d).length,
+  }));
+  return { course, count: list.length, byDifficulty, slugs: list.map((p) => p.slug) };
+});
+const first = courses.find((c) => c.count > 0);
+const firstProblem = first
+  ? problems.find((p) => p.entry.data.course === first.course.id)
+  : undefined;
+---
+
+<Base description="日本語で SQL を練習できる無料のサービス。ブラウザだけで SQL を実行して正誤を判定。基礎から JOIN、ウィンドウ関数まで、転職・試験対策にも。">
+  <section class="grid items-center gap-10 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-10">
+    <div>
+      <p class="mono text-sm text-accent">sqler=# <span class="text-mute">\i practice.sql</span></p>
+      <h1 class="mt-4 text-3xl leading-tight font-bold tracking-tight text-fg-strong sm:text-[2.6rem] sm:leading-[1.25]">
+        SQL は、<br class="hidden sm:block" />解いた数だけ<span class="text-accent">強くなる</span>。
+      </h1>
+      <p class="mt-5 max-w-xl text-[1.0625rem] leading-8 text-fg">
+        問題を読んで SQL を書き、その場で実行して正誤を判定。インストールも登録も不要です。
+        基礎から JOIN・ウィンドウ関数まで、エンジニアの転職準備や情報処理試験の対策に使えます。
+      </p>
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        {
+          firstProblem && (
+            <a href={`/problems/${firstProblem.slug}/`} class="btn btn-primary !px-6 !py-3 !text-base no-underline">
+              最初の問題を解く <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
+        <a href="#courses-heading" class="btn btn-secondary !px-5 !py-3 !text-base no-underline">コース一覧</a>
+      </div>
+      <HomeProgress client:load difficulties={difficulties} order={order} />
+    </div>
+
+    <!-- エディタ風の見本: 左に SQL、下に結果 -->
+    <div class="panel overflow-hidden shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]" aria-hidden="true">
+      <div class="flex items-center justify-between border-b border-ink-600 px-3.5 py-2">
+        <span class="mono flex items-center gap-1.5 text-xs text-fg"><span class="inline-block h-2 w-2 rounded-full bg-accent"></span>query.sql</span>
+        <span class="mono text-xs text-dim">PostgreSQL</span>
+      </div>
+      <pre class="mono overflow-x-auto bg-ink-950 py-3 text-[13px] leading-[1.7]"><code><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-[#5f6c7e]">1</span><span><span class="text-[#9db0ff] font-semibold">SELECT</span> c.name,</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-[#5f6c7e]">2</span><span>       <span class="text-[#5fd7c7]">SUM</span>(oi.quantity * p.price) <span class="text-[#9db0ff] font-semibold">AS</span> sales</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-[#5f6c7e]">3</span><span><span class="text-[#9db0ff] font-semibold">FROM</span> order_items oi</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-[#5f6c7e]">4</span><span><span class="text-[#9db0ff] font-semibold">JOIN</span> products p <span class="text-[#9db0ff] font-semibold">ON</span> p.id = oi.product_id</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-[#5f6c7e]">5</span><span><span class="text-[#9db0ff] font-semibold">JOIN</span> categories c <span class="text-[#9db0ff] font-semibold">ON</span> c.id = p.category_id</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-[#5f6c7e]">6</span><span><span class="text-[#9db0ff] font-semibold">GROUP BY</span> c.name</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-[#5f6c7e]">7</span><span><span class="text-[#9db0ff] font-semibold">ORDER BY</span> sales <span class="text-[#9db0ff] font-semibold">DESC</span>;<span class="caret ml-px inline-block h-[1.05em] w-[7px] translate-y-0.5 bg-accent"></span></span></span></code></pre>
+      <div class="border-t border-ink-600 p-3.5">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="mono text-xs text-mute">実行結果</span>
+          <span class="chip chip-easy">✓ Accepted ・ 3 / 3</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th class="is-idx">#</th><th>name</th><th>sales</th></tr></thead>
+            <tbody>
+              <tr><td class="is-idx">1</td><td>家電</td><td class="is-num">482000</td></tr>
+              <tr><td class="is-idx">2</td><td>書籍</td><td class="is-num">156400</td></tr>
+              <tr><td class="is-idx">3</td><td>食品</td><td class="is-num">98700</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mono mt-1.5 text-xs text-mute">(3 rows)</p>
+      </div>
+    </div>
+  </section>
+
+  <ul class="mt-10 grid gap-px overflow-hidden rounded-lg border border-ink-600 bg-ink-600 text-sm sm:grid-cols-3">
+    <li class="bg-ink-800 p-4">
+      <p class="mono mb-1 text-xs text-accent">browser-only</p>
+      <strong class="block text-fg-strong">ブラウザだけで完結</strong>
+      <span class="text-mute">SQL は手元のブラウザで実行されます。サーバーには送信されません。</span>
+    </li>
+    <li class="bg-ink-800 p-4">
+      <p class="mono mb-1 text-xs text-accent">postgresql</p>
+      <strong class="block text-fg-strong">PostgreSQL で実行</strong>
+      <span class="text-mute">標準 SQL 寄りの問題なので、MySQL でもほぼそのまま通ります。</span>
+    </li>
+    <li class="bg-ink-800 p-4">
+      <p class="mono mb-1 text-xs text-accent">3 test cases</p>
+      <strong class="block text-fg-strong">隠しテストケースで採点</strong>
+      <span class="text-mute">提出は 3 種のデータで判定。解説・ヒントとレベル・連続日数つき。</span>
+    </li>
+  </ul>
+
+  <section aria-labelledby="courses-heading" class="mt-14 scroll-mt-20">
+    <h2 id="courses-heading" class="mb-4 text-lg font-bold text-fg-strong">コース一覧</h2>
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        courses.map(({ course, count, byDifficulty, slugs }) => (
+          <li>
+            {count > 0 ? (
+              <a
+                href={`/courses/${course.id}/`}
+                class="group block h-full rounded-lg border border-ink-600 bg-ink-800 p-4 text-fg no-underline transition hover:border-accent/60 hover:bg-ink-700"
+              >
+                <h3 class="text-lg font-bold text-fg-strong group-hover:text-accent-strong">{course.title}</h3>
+                <p class="mt-1 text-sm text-mute">{course.description}</p>
+                <p class="mono mt-3 text-xs">
+                  <span class="text-fg">{count} 問</span>
+                  <span class="ml-2 text-mute">
+                    {byDifficulty
+                      .filter((x) => x.n > 0)
+                      .map((x) => `${DIFFICULTY_LABEL[x.d]} ${x.n}`)
+                      .join(' / ')}
+                  </span>
+                </p>
+                <CourseProgress client:load slugs={slugs} className="mt-3" />
+              </a>
+            ) : (
+              <div class="h-full rounded-lg border border-dashed border-ink-500 bg-ink-900 p-4">
+                <h3 class="text-lg font-bold text-dim">
+                  {course.title}
+                  <span class="chip chip-tag ml-2 align-middle">準備中</span>
+                </h3>
+                <p class="mt-1 text-sm text-dim">{course.description}</p>
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="mt-10"><AffiliateSlot slot="home" /></div>
+</Base>

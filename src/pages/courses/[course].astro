@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import AffiliateSlot from '../../components/AffiliateSlot.astro';
+import CourseProblemList from '../../components/CourseProblemList';
+import { COURSES, COURSE_BY_ID, DIFFICULTY_LABEL } from '../../data/courses';
+import { getCourseProblems } from '../../lib/problems';
+
+export function getStaticPaths() {
+  return COURSES.map((c) => ({ params: { course: c.id } }));
+}
+
+const course = COURSE_BY_ID[Astro.params.course as keyof typeof COURSE_BY_ID];
+const problems = await getCourseProblems(course.id);
+const items = problems.map((p) => ({
+  slug: p.slug,
+  order: p.entry.data.order,
+  title: p.entry.data.title,
+  difficulty: p.entry.data.difficulty,
+  difficultyLabel: DIFFICULTY_LABEL[p.entry.data.difficulty],
+  tags: p.entry.data.tags,
+}));
+const empty = items.length === 0;
+---
+
+<Base
+  title={`${course.title}コースの問題一覧`}
+  description={`${course.description}${empty ? '（準備中）' : `全 ${items.length} 問。`}`}
+  noindex={empty}
+>
+  <nav aria-label="パンくず" class="mono mb-4 text-xs text-mute">
+    <a href="/" class="text-mute hover:text-fg-strong">トップ</a>
+    <span aria-hidden="true"> / </span>
+    <span>{course.title}</span>
+  </nav>
+  <h1 class="text-2xl font-bold text-fg-strong sm:text-3xl">{course.title}コース</h1>
+  <p class="mt-2 max-w-3xl text-mute">{course.intro}</p>
+
+  <div class="mt-6">
+    {
+      empty ? (
+        <div class="rounded-lg border border-dashed border-ink-500 bg-ink-800 p-8 text-center">
+          <p class="text-lg font-bold text-fg-strong">準備中です</p>
+          <p class="mt-1 text-sm text-mute">このコースの問題は現在作成中です。もうしばらくお待ちください。</p>
+          <a href="/" class="mt-4 inline-block text-accent underline">トップページへ戻る</a>
+        </div>
+      ) : (
+        <CourseProblemList client:load items={items} />
+      )
+    }
+  </div>
+  <div class="mt-8"><AffiliateSlot slot="course" /></div>
+</Base>

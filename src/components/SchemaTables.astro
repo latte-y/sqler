@@ -1,0 +1,87 @@
+---
+import type { TableInfo } from '../lib/build/dataset-info';
+
+interface Props {
+  tables: TableInfo[];
+  /** 最初から開いておくテーブル名 */
+  openTables: string[];
+}
+const { tables, openTables } = Astro.props;
+---
+
+<div class="space-y-2">
+  {
+    tables.map((t) => (
+      <details open={openTables.includes(t.name)} class="group rounded-md border border-ink-600 bg-ink-900">
+        <summary class="flex cursor-pointer list-none items-baseline gap-2 px-3 py-2 text-sm [&::-webkit-details-marker]:hidden"><span aria-hidden="true" class="mono text-xs text-dim transition-transform group-open:rotate-90">▸</span>
+          <span class="mono shrink-0 font-bold text-fg-strong [overflow-wrap:normal]">{t.name}</span>
+          {t.comment && <span class="text-mute">{t.comment}</span>}
+        </summary>
+        <div class="space-y-3 border-t border-ink-600 p-3">
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption class="sr-only">{t.name} テーブルの列定義</caption>
+              <thead>
+                <tr>
+                  <th scope="col">列名</th>
+                  <th scope="col">型</th>
+                  <th scope="col">説明</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.columns.map((c) => (
+                  <tr>
+                    <td>
+                      {c.name}
+                      {c.isPrimaryKey && (
+                        <span class="ml-1 rounded border border-accent/40 bg-accent-dim px-1 text-xs text-accent" title="主キー">
+                          PK
+                        </span>
+                      )}
+                      {c.references && (
+                        <span class="ml-1 rounded border border-violet/40 bg-violet/10 px-1 text-xs text-violet" title="外部キー">
+                          FK → {c.references}
+                        </span>
+                      )}
+                    </td>
+                    <td class="text-mute">
+                      {c.type}
+                      {c.nullable ? '' : ' NOT NULL'}
+                    </td>
+                    <td class="!min-w-[12rem] !whitespace-normal !font-sans">{c.comment}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <p class="mono mb-1 text-xs text-mute">サンプル（先頭 {t.sample.rows.length} 行）</p>
+            <div class="table-scroll">
+              <table class="data-table">
+                <caption class="sr-only">{t.name} テーブルのサンプル行</caption>
+                <thead>
+                  <tr>
+                    {t.sample.columns.map((c) => (
+                      <th scope="col">
+                        {c}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {t.sample.rows.map((row) => (
+                    <tr>
+                      {row.map((v) => (
+                        <td class={v === 'NULL' ? 'is-null' : undefined}>{v}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </details>
+    ))
+  }
+</div>

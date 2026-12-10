@@ -1,0 +1,20 @@
+---
+import { AFFILIATES } from '../data/affiliates';
+
+interface Props {
+  slot: string;
+}
+const config = AFFILIATES[Astro.props.slot];
+---
+
+{
+  config && (
+    <aside class="rounded-lg border border-ink-600 bg-ink-800 p-4 text-sm" aria-label="広告">
+      <p class="text-xs text-mute">PR</p>
+      <a href={config.url} rel="sponsored noopener" class="font-medium text-accent underline">
+        {config.title}
+      </a>
+      {config.description && <p class="mt-1 text-mute">{config.description}</p>}
+    </aside>
+  )
+}
