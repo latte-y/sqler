@@ -24,7 +24,12 @@ npm run check      # 型チェック
 npm test           # 単体テスト
 npm run validate   # 全問題の検証（模範解答・誤答・隠しテストケース）
 npm run build      # 静的ビルド（dist/）
-npm run e2e        # E2E テスト（先に build が必要）
+npm run e2e        # E2E テスト（Chromium。先に build が必要）
+npm run e2e:all    # 全ブラウザ（Chromium / Firefox / WebKit）。要 npx playwright install
 ```
 
 問題は `src/content/problems/<コース>/<番号>-<slug>.md`、データセットは `src/datasets/` にあります。仕様は [docs/spec.md](docs/spec.md) を参照してください。
+
+## 公開
+
+Cloudflare Pages で公開します。手順（環境変数 `SITE_URL` / `PUBLIC_GA_ID` / `PUBLIC_CONTACT_FORM_URL`、Web Analytics、GA4、Google フォーム、Search Console）は [docs/deploy.md](docs/deploy.md) を参照してください。

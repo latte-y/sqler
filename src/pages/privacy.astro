@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACT_FORM_URL, OPERATOR } from '../lib/site';
+---
+
+<Base
+  title="プライバシーポリシー"
+  description="sqler のプライバシーポリシー。取得する情報、localStorage への保存内容、Google Analytics・Cloudflare Web Analytics の利用、外部送信に関する公表。SQL はサーバーに送信されません。"
+>
+  <article class="prose mx-auto max-w-3xl">
+    <h1 class="!mb-2 text-2xl font-bold text-fg-strong sm:text-3xl">プライバシーポリシー</h1>
+    <p class="mono !mt-0 text-xs text-mute">sqler=# \privacy</p>
+    <p>
+      <a href={OPERATOR.url} rel="noopener noreferrer">{OPERATOR.name}</a>（以下「運営者」）は、SQL 練習問題サイト「sqler」（以下「当サイト」）における情報の取り扱いについて、以下のとおり定めます。
+    </p>
+
+    <h2 id="sql">1. 入力した SQL の取り扱い</h2>
+    <p>
+      当サイトで入力・実行した SQL は、お使いのブラウザの中（WebAssembly 版の PostgreSQL を Web Worker 上で動かしています）だけで実行・採点されます。
+      <strong>SQL の内容が運営者のサーバーや第三者に送信されることはありません。</strong>
+      アクセス解析にも、SQL の本文は含めていません。
+    </p>
+
+    <h2 id="storage">2. ブラウザに保存する情報（localStorage）</h2>
+    <p>
+      学習の進捗を保つため、お使いのブラウザの localStorage に次の情報を保存します。これらはお使いの端末の中にだけ保存され、運営者には送信されません。
+    </p>
+    <ul>
+      <li>
+        <code>sqler:v1:progress</code>：問題ごとの入力途中の SQL、提出の結果（正解／不正解）、正解した日時、獲得した XP、正解した日の記録（連続日数・ヒートマップ用）
+      </li>
+      <li><code>sqler:v1:nav</code>：問題ナビの折りたたみ状態</li>
+    </ul>
+    <p>
+      これらはブラウザの設定からサイトデータを削除すると消去できます。削除すると進捗も失われます。
+    </p>
+
+    <h2 id="analytics">3. アクセス解析</h2>
+    <p>当サイトでは、利用状況を把握しサービスを改善するために、次の 2 つのアクセス解析を使用します。</p>
+
+    <h3>Google アナリティクス 4（GA4）</h3>
+    <p>
+      Google LLC が提供するアクセス解析サービスです。Cookie を使用して、閲覧したページ、「実行」「提出」の回数と結果（正解・不正解・エラー）、
+      正解した問題と難易度、ヒントの表示、X へのシェアの操作などを、個人を特定しない形で収集します。
+      収集したデータは Google のプライバシーポリシーに基づいて管理されます。SQL の本文や氏名・メールアドレスなどは収集しません。
+    </p>
+    <ul>
+      <li>
+        Google のプライバシーポリシー：
+        <a href="https://policies.google.com/privacy?hl=ja" rel="noopener noreferrer" target="_blank">policies.google.com/privacy</a>
+      </li>
+      <li>
+        Google による広告・分析データの利用について：
+        <a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener noreferrer" target="_blank"
+          >policies.google.com/technologies/partner-sites</a
+        >
+      </li>
+      <li>
+        <strong>オプトアウト</strong>：ブラウザのアドオン
+        <a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="noopener noreferrer" target="_blank"
+          >Google アナリティクス オプトアウト アドオン</a
+        >
+        を導入すると、GA4 によるデータ収集を無効にできます。ブラウザの設定で Cookie を無効にすることでも収集を避けられます（その場合も当サイトの学習機能は使えます）。
+      </li>
+    </ul>
+
+    <h3>Cloudflare Web Analytics</h3>
+    <p>
+      Cloudflare, Inc. が提供するアクセス解析サービスです。<strong>Cookie を使用せず</strong>、個人を特定しない形で、閲覧したページ、参照元、ブラウザや国などの概要、表示速度を集計します。
+      詳しくは
+      <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer" target="_blank">Cloudflare のプライバシーポリシー</a>
+      をご覧ください。
+    </p>
+
+    <h2 id="ads">4. 広告・アフィリエイト</h2>
+    <p>
+      当サイトでは、今後、広告やアフィリエイトプログラムによる外部サービスの紹介を掲載する場合があります。
+      掲載する場合は「PR」と明示します。広告配信事業者やアフィリエイトのサービス提供者は、広告の配信や成果の計測のために Cookie 等を使用することがあります。
+      導入した際は、事業者名・取得される情報・目的を本ページの「外部送信に関する公表」に追記します。
+    </p>
+
+    <h2 id="external">5. 外部送信に関する公表</h2>
+    <p>
+      電気通信事業法に基づき、当サイトの利用者の情報が外部の事業者に送信される場合について、次のとおり公表します（導入している場合のみ送信されます）。
+    </p>
+    <div class="table-scroll !bg-transparent">
+      <table class="!my-0 min-w-[40rem]">
+        <thead>
+          <tr><th>送信先</th><th>送信される情報</th><th>利用目的</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Google LLC（Google アナリティクス 4）</td>
+            <td>
+              閲覧したページの URL・タイトル、参照元、IP アドレス、ブラウザ・端末・OS・言語・おおまかな地域の情報、Cookie の識別子、
+              「実行」「提出」「ヒント表示」「シェア」などの操作と、その問題の識別子・難易度・結果
+            </td>
+            <td>利用状況の分析、サービスの改善</td>
+          </tr>
+          <tr>
+            <td>Cloudflare, Inc.（Cloudflare Web Analytics）</td>
+            <td>閲覧したページの URL、参照元、IP アドレス、ブラウザ・端末・国などの情報、ページの表示速度（Cookie は使用しません）</td>
+            <td>アクセス状況の集計、表示性能の把握</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>入力した SQL の内容は、いずれの送信先にも送信されません。</p>
+
+    <h2 id="third-party">6. 情報の第三者提供</h2>
+    <p>
+      運営者は、法令に基づく場合を除き、上記の送信先以外の第三者に、取得した情報を提供しません。
+      なお、当サイトは氏名・住所・メールアドレスなど、個人を直接特定できる情報を利用者から取得しません。
+    </p>
+
+    <h2>7. お問い合わせ</h2>
+    <p>
+      当サイトの情報の取り扱いに関するお問い合わせは、
+      {
+        CONTACT_FORM_URL ? (
+          <>
+            <a href={CONTACT_FORM_URL} rel="noopener noreferrer" target="_blank">お問い合わせフォーム</a>（Google フォーム）
+          </>
+        ) : (
+          <>お問い合わせフォーム（準備中）</>
+        )
+      }
+      からお願いします。運営者は <a href={OPERATOR.url} rel="noopener noreferrer">{OPERATOR.name}</a> です。
+    </p>
+
+    <h2>8. 改定</h2>
+    <p>
+      運営者は、必要に応じて本ポリシーを改定することがあります。重要な変更は本ページでお知らせします。
+    </p>
+    <p class="mono text-sm text-mute">制定日：2026-12-10</p>
+  </article>
+</Base>

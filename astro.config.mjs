@@ -6,8 +6,9 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 
-// TODO: 本番ドメインが決まったら差し替える（canonical / OGP / sitemap / robots.txt に使われる）
-const SITE = 'https://sqler.example.com';
+// 本番 URL は環境変数 SITE_URL で渡す（canonical / OGP / sitemap / robots.txt に使われる）。
+// Cloudflare Pages のプロジェクト名に合わせて設定すること（docs/deploy.md）。
+const SITE = (process.env.SITE_URL || 'https://sqler.pages.dev').trim();
 
 /** 問題が 0 件のコースのページは sitemap に載せない */
 /** @param {string} course */
@@ -27,7 +28,7 @@ export default defineConfig({
       filter: (page) => {
         const m = /\/courses\/([^/]+)\/?$/.exec(page);
         if (m && !courseHasProblems(m[1])) return false;
-        return !/\/(404|me)\/?$/.test(page);
+        return !/\/(404|me)\/?$/.test(page); // /about/ と /privacy/ は載せる
       },
     }),
   ],

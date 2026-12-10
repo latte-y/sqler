@@ -11,7 +11,12 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4330',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // CI は chromium のみ（npm run e2e）。Safari 相当・Firefox はローカルで npm run e2e:all
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  ],
   webServer: {
     command: 'node scripts/serve-dist.mjs 4330',
     url: 'http://127.0.0.1:4330',

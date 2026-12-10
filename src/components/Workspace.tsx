@@ -120,13 +120,15 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
       withBusy('run', async (runner, sql) => {
         track('run', { slug });
         const execution = toCaseExecution(await runner.run(dataset, sql));
+        const runHints = execution.kind === 'error' ? detectMysqlHints(sql) : [];
+        if (runHints.length > 0) track('mysql_hint', { slug, hint_ids: runHints.map((h) => h.id).join(',') });
         const verdict =
           execution.kind === 'result' ? judge(expectedCases.sample, execution.result, ordered) : null;
         setOutcome({
           mode: 'run',
           execution,
           verdict,
-          hints: execution.kind === 'error' ? detectMysqlHints(sql) : [],
+          hints: runHints,
         });
         setAnnounce(
           execution.kind === 'result'
@@ -144,7 +146,6 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
   const submit = useCallback(
     () =>
       withBusy('submit', async (runner, sql) => {
-        track('submit', { slug });
         setProgress({ phase: 'preparing', index: 1, total: 3 });
         const runs = await runner.submit(dataset, sql, setProgress);
         const submission = evaluateSubmission(runs, expectedCases, ordered);
@@ -152,15 +153,24 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
         const verdict = describeVerdict(failure);
         const reward = submission.accepted ? recordAccepted(slug, difficulties) : null;
         if (!submission.accepted) markAttempted(slug);
-        setOutcome({
-          mode: 'submit',
-          submission,
-          reward,
-          hints: failure?.kind === 'error' ? detectMysqlHints(sql) : [],
+        const submitHints = failure?.kind === 'error' ? detectMysqlHints(sql) : [];
+        setOutcome({ mode: 'submit', submission, reward, hints: submitHints });
+        track('submit', {
+          slug,
+          result: submission.accepted ? 'accepted' : (failure?.kind ?? 'wrong'),
+          passed: submission.passed,
+          total: submission.total,
         });
-        track('submitted', { slug, ok: submission.accepted, passed: submission.passed });
         if (failure?.kind === 'timeout') track('timeout', { slug });
+        if (submitHints.length > 0) track('mysql_hint', { slug, hint_ids: submitHints.map((h) => h.id).join(',') });
         if (reward) {
+          track('accepted', {
+            slug,
+            difficulty: difficulties[slug] ?? 'unknown',
+            first_try: reward.firstTry,
+            first_solve: reward.firstSolve,
+          });
+          if (reward.leveledUp) track('level_up', { level: reward.after.level, character: reward.after.title });
           setSolved(true);
           if (reward.firstSolve) launchConfetti();
         }

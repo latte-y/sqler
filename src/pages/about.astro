@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACT_FORM_URL, OPERATOR, REPO_URL } from '../lib/site';
+---
+
+<Base
+  title="運営者情報"
+  description="sqler の運営者・サイトの目的・問い合わせ先・免責事項。sqler は個人が運営する、ブラウザだけで解ける SQL 練習問題サイトです。"
+>
+  <article class="prose mx-auto max-w-3xl">
+    <h1 class="!mb-2 text-2xl font-bold text-fg-strong sm:text-3xl">運営者情報</h1>
+    <p class="mono !mt-0 text-xs text-mute">sqler=# \about</p>
+
+    <h2>運営者</h2>
+    <p>
+      <a href={OPERATOR.url} rel="noopener noreferrer">{OPERATOR.name}</a>（個人）が運営しています。
+      ソースコードは <a href={REPO_URL} rel="noopener noreferrer">GitHub</a> で公開しています。
+    </p>
+
+    <h2>サイトの目的</h2>
+    <p>
+      sqler は、日本語で SQL を練習できる無料のサービスです。問題を読んで SQL を書き、その場で実行して正誤を判定できます。
+      SQL はあなたのブラウザの中（WebAssembly 版の PostgreSQL）で実行され、サーバーには送信されません。
+      基礎から JOIN・ウィンドウ関数まで、実務の入門や情報処理試験の対策に役立てることを目的にしています。
+    </p>
+
+    <h2>問い合わせ先</h2>
+    <p>
+      {
+        CONTACT_FORM_URL ? (
+          <>
+            ご意見・ご指摘（問題や解説の誤りの報告を含む）は、
+            <a href={CONTACT_FORM_URL} rel="noopener noreferrer" target="_blank">お問い合わせフォーム</a>（Google フォーム）からお送りください。
+          </>
+        ) : (
+          <>お問い合わせフォーム：準備中です。</>
+        )
+      }
+      個人のメールアドレスは公開していません。不具合は <a href={`${REPO_URL}/issues`} rel="noopener noreferrer">GitHub の Issues</a> でも受け付けています。
+    </p>
+
+    <h2>免責事項</h2>
+    <ul>
+      <li>
+        サイト内の問題・解説・模範解答の正確性、完全性、最新性については万全を期していますが、保証するものではありません。
+        内容に誤りを見つけた場合は、上記の問い合わせ先からお知らせください。
+      </li>
+      <li>
+        sqler の利用、または利用できなかったことによって生じたいかなる損害（学習結果、試験の成否、データの消失などを含む）についても、運営者は責任を負いません。
+      </li>
+      <li>
+        進捗はお使いのブラウザの localStorage に保存されます。ブラウザのデータを削除すると失われることがあります。
+      </li>
+      <li>
+        外部サイトへのリンクを掲載することがありますが、リンク先の内容や、リンク先で提供される商品・サービスについて運営者は責任を負いません。
+      </li>
+      <li>予告なく、内容の変更・サービスの中断・終了を行うことがあります。</li>
+    </ul>
+
+    <h2>広告・アフィリエイトについて</h2>
+    <p>
+      当サイトでは、今後、広告やアフィリエイトプログラムによる外部サービスの紹介を掲載する場合があります。
+      その場合は「PR」と明示し、広告配信事業者が Cookie 等を利用することがあります。
+      詳しくは <a href="/privacy/">プライバシーポリシー</a> をご覧ください。
+    </p>
+  </article>
+</Base>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ResultTable from './ResultTable';
+import { track } from '../lib/track';
 import { useProgress } from './useProgress';
 import {
   computeDiff,
@@ -501,6 +502,7 @@ function RewardPanel({
           target="_blank"
           rel="noopener noreferrer"
           data-testid="share-x"
+          onClick={() => track('share', { method: 'x', content_type: 'problem', item_id: slug })}
           className="btn btn-secondary no-underline"
         >
           <span aria-hidden="true" className="font-bold">𝕏</span> X でシェア
@@ -511,6 +513,7 @@ function RewardPanel({
             target="_blank"
             rel="noopener noreferrer"
             data-testid="share-course"
+            onClick={() => track('share', { method: 'x', content_type: 'course', item_id: courseId })}
             className="btn btn-secondary border-warn/60 text-warn no-underline"
           >
             🏆 コース制覇を X でシェア

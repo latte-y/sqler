@@ -208,3 +208,20 @@ analytics / pitfalls と saas データセットは MVP 後。
 
 ### 11.8 X でシェア
 - 正解時とコース制覇時に「X でシェア」ボタンを出す。X の投稿画面（`https://x.com/intent/post`）を新しいタブで開き、本文は例「sqler で「注文ゼロの会員」を解きました！ 12 / 40 問・🔥3 日連続 #sqler #SQL」＋問題ページの URL。個人情報は含めない。
+
+## 12. 公開準備（2026-12-10 決定）
+
+- **公開先**: まず Cloudflare Pages の無料サブドメイン（`<project>.pages.dev`）。独自ドメインは後で追加する。本番 URL は環境変数 `SITE_URL` で渡し、`astro.config.mjs` の `site` に使う（未設定時の既定値は `https://sqler.pages.dev`）。
+- **運営者**: ハンドル名 `latte-y`（GitHub へのリンク付き）。個人のメールアドレスは載せない。
+- **問い合わせ**: Google フォーム。URL は環境変数 `PUBLIC_CONTACT_FORM_URL`。未設定のときは「準備中」と表示する。
+- **ページ追加**:
+  - `/about/` 運営者情報：運営者名、サイトの目的、問い合わせ先、免責事項（問題・解説の正確性は保証しない、損害の責任を負わない、外部リンク先の責任を負わない）、アフィリエイト・広告を掲載する場合がある旨。
+  - `/privacy/` プライバシーポリシー：取得する情報（アクセス解析、localStorage に保存する進捗。SQL はサーバーに送信しないこと）、Cookie と Google Analytics（Google のポリシーへのリンクとオプトアウト方法）、Cloudflare Web Analytics（Cookie を使わない）、広告・アフィリエイト、**外部送信に関する公表**（送信先・送信される情報・目的の表）、問い合わせ先、改定日。
+  - フッターに「運営者情報」「プライバシーポリシー」「GitHub」へのリンク。
+- **アクセス解析**: 両方使う。
+  - Cloudflare Web Analytics：Pages のダッシュボードで有効化する（コードの変更なし）。
+  - Google Analytics 4：測定 ID は環境変数 `PUBLIC_GA_ID`。未設定ならタグを出さない。既存の `track(event, props)` を GA4 のイベントに送る（実行、提出と結果、MySQL 書き方ヒントの表示、正解、シェアなど）。問題の SQL 本文は送らない。
+- **OGP 画像**: `public/og.png`（1200×630、サイトと同じダークのトーンで `sqler=#` とキャッチコピー）。生成スクリプトもリポジトリに置く。全ページの既定の OGP 画像にする。`apple-touch-icon` も用意する。
+- **配信設定**: `public/_headers` で `/_astro/*` を長期キャッシュ（immutable）にし、セキュリティヘッダー（`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`、CSP）を付ける。CSP は PGlite（`'wasm-unsafe-eval'`、Worker）、Astro のインラインスクリプト、GA4、Cloudflare Web Analytics が動く範囲で絞る。E2E 用の静的サーバーも `_headers` を解釈して、CSP を含めた状態でテストする。
+- **ブラウザ確認**: Playwright に WebKit（Safari 相当）と Firefox を追加し、ローカルで全ブラウザの E2E を流せるようにする（CI は Chromium のみのまま）。
+- **手順書**: `docs/deploy.md` に、Cloudflare Pages と GitHub の連携、ビルド設定、環境変数、Web Analytics の有効化、GA4 の作成、Google フォームの作成、Search Console への登録と sitemap の送信を書く。
