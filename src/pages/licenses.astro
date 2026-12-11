@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { POSTGRES_NOTICE } from '../lib/site';
+
+// 主なものだけを表で紹介する。全件と本文は、ビルド時に src/integrations/licenses.mjs が third-party.txt に書き出す
+const MAIN = [
+  { name: 'PostgreSQL', url: 'https://www.postgresql.org/', license: 'PostgreSQL License', use: 'SQL の実行（データベース本体）' },
+  { name: 'PGlite', url: 'https://pglite.dev/', license: 'Apache License 2.0', use: 'PostgreSQL をブラウザで動かす' },
+  { name: 'CodeMirror', url: 'https://codemirror.net/', license: 'MIT License', use: 'SQL エディタ' },
+  { name: 'React', url: 'https://react.dev/', license: 'MIT License', use: '画面の部品' },
+  { name: 'Astro', url: 'https://astro.build/', license: 'MIT License', use: 'サイトの生成' },
+  { name: 'Tailwind CSS', url: 'https://tailwindcss.com/', license: 'MIT License', use: 'スタイル' },
+];
+---
+
+<Base title="ライセンス" description="sqler が利用しているオープンソースソフトウェアの著作権表示とライセンス。" noindex>
+  <article class="prose mx-auto max-w-3xl">
+    <h1 class="!mb-2 text-2xl font-bold text-fg-strong sm:text-3xl">ライセンス</h1>
+    <p class="mono !mt-0 text-xs text-mute">sqler=# \copyright</p>
+    <p>sqler は、次のオープンソースソフトウェアを利用しています。開発者のみなさんに感謝します。</p>
+
+    <div class="table-scroll !bg-transparent">
+      <table class="!my-0 min-w-[34rem] [&_td]:!px-3 [&_th]:!px-3 [&_th]:!pt-2.5">
+        <thead>
+          <tr><th>名前</th><th>ライセンス</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          {
+            MAIN.map((m) => (
+              <tr>
+                <td><a href={m.url} rel="noopener noreferrer" target="_blank">{m.name}</a></td>
+                <td>{m.license}</td>
+                <td>{m.use}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      上記以外も含む全件の著作権表示とライセンス本文は、
+      <a href="/licenses/third-party.txt">全文の一覧（テキスト）</a>に掲載しています。
+    </p>
+
+    <h2 id="trademarks">商標について</h2>
+    <p>{POSTGRES_NOTICE}</p>
+    <p>そのほかの会社名・製品名は、それぞれの権利者の商標または登録商標です。</p>
+  </article>
+</Base>

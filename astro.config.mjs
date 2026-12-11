@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import remarkCjkFriendly from 'remark-cjk-friendly';
+import licenses from './src/integrations/licenses.mjs';
 
 // 本番 URL は環境変数 SITE_URL で渡す（canonical / OGP / sitemap / robots.txt に使われる）。
 // Cloudflare Pages のプロジェクト名に合わせて設定すること（docs/deploy.md）。
@@ -24,11 +25,12 @@ export default defineConfig({
   markdown: { remarkPlugins: [remarkCjkFriendly] },
   integrations: [
     react(),
+    licenses(),
     sitemap({
       filter: (page) => {
         const m = /\/courses\/([^/]+)\/?$/.exec(page);
         if (m && !courseHasProblems(m[1])) return false;
-        return !/\/(404|me)\/?$/.test(page); // /about/ と /privacy/ は載せる
+        return !/\/(404|me|licenses)\/?$/.test(page); // /about/ と /privacy/ は載せる
       },
     }),
   ],

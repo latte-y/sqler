@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import HeaderStatus from '../components/HeaderStatus';
 import { getAllProblems } from '../lib/problems';
+import { POSTGRES_NOTICE, SITE_LINKS } from '../lib/site';
 
 interface Props {
   /** ページ固有のタイトル（サイト名は付けない）。省略するとサイト名のみ。 */
@@ -80,6 +81,14 @@ const gaId = import.meta.env.PUBLIC_GA_ID?.trim();
         </a>
         <div class="flex items-center gap-4">
           <p class="hidden text-xs text-mute md:block">ブラウザで解く SQL 練習問題</p>
+          {
+            /* 広い画面の問題ページはフッターを出さないので、外部送信の公表へのリンクをヘッダーに置く */
+            ide && (
+              <a href="/privacy/" class="hidden text-xs text-mute no-underline hover:text-fg-strong xl:block">
+                プライバシーポリシー
+              </a>
+            )
+          }
           <HeaderStatus client:load difficulties={difficulties} />
         </div>
       </div>
@@ -93,10 +102,9 @@ const gaId = import.meta.env.PUBLIC_GA_ID?.trim();
           SQL はあなたのブラウザの中だけで実行されます。入力した内容がサーバーに送信されることはありません。
         </p>
         <nav aria-label="サイト情報" class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <a href="/about/" class="text-mute hover:text-fg-strong">運営者情報</a>
-          <a href="/privacy/" class="text-mute hover:text-fg-strong">プライバシーポリシー</a>
-          <a href="https://github.com/latte-y/sqler" rel="noopener noreferrer" class="text-mute hover:text-fg-strong">GitHub</a>
+          {SITE_LINKS.map((l) => <a href={l.href} rel="noopener noreferrer" class="text-mute hover:text-fg-strong">{l.label}</a>)}
         </nav>
+        <p class="mt-3 text-xs leading-relaxed">{POSTGRES_NOTICE}</p>
         <p class="mono mt-3 text-xs">&copy; sqler</p>
       </div>
     </footer>

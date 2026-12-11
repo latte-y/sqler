@@ -39,7 +39,7 @@ test('配信ヘッダーに CSP とセキュリティヘッダーが付いてい
 
 test('トップ・マイページ・運営者情報・プライバシーポリシーで CSP 違反が出ない', async ({ page }) => {
   const collect = await watchCsp(page);
-  for (const path of ['/', '/me/', '/about/', '/privacy/', '/courses/basics/']) {
+  for (const path of ['/', '/me/', '/about/', '/privacy/', '/licenses/', '/courses/basics/']) {
     await page.goto(path);
     await expect(page.locator('h1').first()).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -72,9 +72,41 @@ test('運営者情報とプライバシーポリシーの必須項目が載っ�
   await page.goto('/privacy/');
   await expect(page.getByRole('heading', { name: /外部送信に関する公表/ })).toBeVisible();
   await expect(page.getByRole('cell', { name: /Cloudflare, Inc\./ })).toBeVisible();
-  await expect(page.getByText('制定日：2026-12-10')).toBeVisible();
+  await expect(page.getByText('制定日：2026-12-11')).toBeVisible();
   await expect(page.getByRole('link', { name: /オプトアウト アドオン/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /お問い合わせで受け取る情報/ })).toBeVisible();
   const footer = page.getByRole('navigation', { name: 'サイト情報' });
   await expect(footer.getByRole('link', { name: '運営者情報' })).toHaveAttribute('href', '/about/');
   await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/latte-y/sqler');
 });
+
+test('ライセンス一覧に、配布している主なソフトウェアの著作権表示が載っている', async ({ page, request }) => {
+  await page.goto('/licenses/');
+  await expect(page.getByText('PostgreSQL Community Association of Canada').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /全文の一覧/ })).toHaveAttribute('href', '/licenses/third-party.txt');
+  const res = await request.get('/licenses/third-party.txt');
+  expect(res.ok()).toBe(true);
+  const text = await res.text();
+  for (const s of [
+    '@electric-sql/pglite',
+    'react-dom',
+    '@codemirror/view',
+    'PostgreSQL Global Development Group',
+    'Unicode, Inc.',
+    'Permission is hereby granted, free of charge',
+  ]) {
+    expect(text).toContain(s);
+  }
+});
+
+// 外部送信（GA4 など）を行うページには、公表ページへの見えるリンクが必要（総務省 外部送信規律 FAQ 問3-11）
+for (const [label, width] of [
+  ['広い画面', 1440],
+  ['スマホ', 375],
+] as const) {
+  test(`問題ページ（${label}）でプライバシーポリシーへのリンクが見える`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(PROBLEM);
+    await expect(page.getByRole('link', { name: 'プライバシーポリシー' }).filter({ visible: true })).toHaveCount(1);
+  });
+}

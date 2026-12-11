@@ -225,3 +225,11 @@ analytics / pitfalls と saas データセットは MVP 後。
 - **配信設定**: `public/_headers` で `/_astro/*` を長期キャッシュ（immutable）にし、セキュリティヘッダー（`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`、CSP）を付ける。CSP は PGlite（`'wasm-unsafe-eval'`、Worker）、Astro のインラインスクリプト、GA4、Cloudflare Web Analytics が動く範囲で絞る。E2E 用の静的サーバーも `_headers` を解釈して、CSP を含めた状態でテストする。
 - **ブラウザ確認**: Playwright に WebKit（Safari 相当）と Firefox を追加し、ローカルで全ブラウザの E2E を流せるようにする（CI は Chromium のみのまま）。
 - **手順書**: `docs/deploy.md` に、Cloudflare Pages と GitHub の連携、ビルド設定、環境変数、Web Analytics の有効化、GA4 の作成、Google フォームの作成、Search Console への登録と sitemap の送信を書く。
+
+### 12.1 法律面の確認で加えたもの（2026-12-11）
+
+- **ライセンス表示**: `/licenses/` に主なソフトウェアと商標の表記、`/licenses/third-party.txt` に全件の著作権表示と本文。全文はビルド時に `src/integrations/licenses.mjs` が、実際にバンドルされた npm パッケージと、PGlite の wasm に含まれるもの（`src/licenses/`）から作る。PGlite を更新したら、wasm のリンク対象が変わっていないか確認する。
+- **PostgreSQL の商標表記**: フッターと `/licenses/` に載せる（文言は `src/lib/site.ts`）。
+- **プライバシーポリシーへのリンク**: 外部送信を行うすべてのページで、見える位置に置く。広い画面の問題ページはフッターを出さないので、ヘッダーに置く。
+- **問い合わせ**: フォームで受け取る情報と利用目的を `/privacy/` に書く。フォームの項目を変えたら合わせて直す。
+- **読み方**: 「スクラー」「シークラー」は、近い読みの登録商標があるため使わない。
