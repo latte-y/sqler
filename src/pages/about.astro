@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CONTACT_FORM_URL, OPERATOR, REPO_URL } from '../lib/site';
+import { CONTACT_FORM_URL, OPERATOR } from '../lib/site';
 ---
 
 <Base
@@ -12,10 +12,7 @@ import { CONTACT_FORM_URL, OPERATOR, REPO_URL } from '../lib/site';
     <p class="mono !mt-0 text-xs text-mute">sqler=# \about</p>
 
     <h2>運営者</h2>
-    <p>
-      <a href={OPERATOR.url} rel="noopener noreferrer">{OPERATOR.name}</a>（個人）が運営しています。
-      ソースコードは <a href={REPO_URL} rel="noopener noreferrer">GitHub</a> で公開しています。
-    </p>
+    <p>{OPERATOR.name}（個人）が運営しています。</p>
 
     <h2>サイトの目的</h2>
     <p>
@@ -36,7 +33,7 @@ import { CONTACT_FORM_URL, OPERATOR, REPO_URL } from '../lib/site';
           <>お問い合わせフォーム：準備中です。</>
         )
       }
-      個人のメールアドレスは公開していません。不具合は <a href={`${REPO_URL}/issues`} rel="noopener noreferrer">GitHub の Issues</a> でも受け付けています。
+      個人のメールアドレスは公開していません。
     </p>
 
     <h2>免責事項</h2>

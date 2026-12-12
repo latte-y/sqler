@@ -67,7 +67,7 @@ test('問題ページで実行と提出（Worker・wasm・データ読み込み�
 
 test('運営者情報とプライバシーポリシーの必須項目が載っている', async ({ page }) => {
   await page.goto('/about/');
-  await expect(page.getByRole('link', { name: 'latte-y' }).first()).toHaveAttribute('href', 'https://github.com/latte-y');
+  await expect(page.getByText('sqler 運営者（個人）が運営しています。')).toBeVisible();
   await expect(page.getByRole('heading', { name: '免責事項' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText('@');
   await page.goto('/privacy/');
@@ -78,7 +78,12 @@ test('運営者情報とプライバシーポリシーの必須項目が載っ�
   await expect(page.getByRole('heading', { name: /お問い合わせで受け取る情報/ })).toBeVisible();
   const footer = page.getByRole('navigation', { name: 'サイト情報' });
   await expect(footer.getByRole('link', { name: '運営者情報' })).toHaveAttribute('href', '/about/');
-  await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/latte-y/sqler');
+  // 運営者の個人アカウントにはリンクしない
+  for (const path of ['/about/', '/privacy/']) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="github.com/latte-y"]')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('latte-y');
+  }
 });
 
 test('ライセンス一覧に、配布している主なソフトウェアの著作権表示が載っている', async ({ page, request }) => {
