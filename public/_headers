@@ -1,4 +1,4 @@
-# Cloudflare Pages のカスタムヘッダー（https://developers.cloudflare.com/pages/configuration/headers/）
+# Cloudflare のカスタムヘッダー（https://developers.cloudflare.com/workers/static-assets/headers/）
 # E2E 用の scripts/serve-dist.mjs もこのファイルを読むので、テストは本番と同じ CSP で動く。
 
 /*

@@ -16,3 +16,6 @@ playwright-report/
 
 # Claude Code の個人設定
 .claude/settings.local.json
+
+# wrangler のローカルデータ
+.wrangler

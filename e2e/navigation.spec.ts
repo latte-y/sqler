@@ -76,10 +76,14 @@ test.describe('IDE レイアウト（PC 幅）', () => {
     const nav = page.locator('#problem-nav');
     const wide = (await nav.boundingBox())!.width;
     expect(wide).toBeGreaterThan(250);
+    // ハイドレーションが済む前のクリックは効かないので、済むまで待つ
+    const hydrated = () => expect(page.locator('astro-island[ssr]')).toHaveCount(0);
+    await hydrated();
     await page.getByTestId('nav-collapse').click();
     await expect.poll(async () => (await nav.boundingBox())!.width).toBeLessThan(60);
     await page.reload();
     await expect.poll(async () => (await nav.boundingBox())!.width).toBeLessThan(60);
+    await hydrated();
     await page.getByRole('button', { name: '問題一覧を開く' }).click();
     await expect.poll(async () => (await nav.boundingBox())!.width).toBeGreaterThan(250);
   });

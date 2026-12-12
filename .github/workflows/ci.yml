@@ -1,17 +1,23 @@
 name: CI
 
+# PR と main への push でテストを流し、main ではテストに通ったものだけを本番に公開する。
+# 公開の準備（変数・シークレットの登録）は docs/deploy.md を参照。
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # 変数を変えたあとなどに、手動で公開し直す
+
+permissions:
+  contents: read
 
 jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -22,15 +28,73 @@ jobs:
         run: npm test
       - name: 問題データの検証
         run: npm run validate
+      # E2E のアクセスが本番の GA4 に混ざらないよう、ここでは計測 ID を渡さない
       - name: ビルド
         run: npm run build
       - name: Playwright のブラウザをインストール
         run: npx playwright install --with-deps chromium
       - name: E2E テスト
         run: npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
           path: test-results/
           retention-days: 7
+
+      # ここから先は main だけ。公開用の設定（GA4・問い合わせフォーム）を入れてビルドし直す
+      - name: 公開用のビルド
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npm run build
+        env:
+          PUBLIC_GA_ID: ${{ vars.PUBLIC_GA_ID }}
+          PUBLIC_CONTACT_FORM_URL: ${{ vars.PUBLIC_CONTACT_FORM_URL }}
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # API トークンを使うのはこのジョブだけ。プロジェクトの依存パッケージは入れない。
+  # CLOUDFLARE_ACCOUNT_ID が未登録のあいだは何もせずスキップする。
+  deploy:
+    needs: ci
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' &&
+      vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://sqler.dev
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Cloudflare に公開
+        run: npx --yes wrangler@4.173.1 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # 初回は証明書の発行に時間がかかるので、5 分ほど待つ
+      - name: 公開されたサイトの確認
+        run: |
+          curl -sS --fail --retry 20 --retry-delay 15 --retry-all-errors \
+            -D headers.txt -o index.html https://sqler.dev/
+          grep -i '^content-security-policy:' headers.txt
+          grep -F '<link rel="canonical" href="https://sqler.dev/"' index.html > /dev/null
+          echo "https://sqler.dev/ は正常に表示できます"

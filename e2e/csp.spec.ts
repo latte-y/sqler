@@ -34,7 +34,8 @@ test('配信ヘッダーに CSP とセキュリティヘッダーが付いてい
   expect(h['referrer-policy']).toBeTruthy();
   expect(h['permissions-policy']).toBeTruthy();
   const asset = await request.get('/favicon.svg');
-  expect(asset.headers()['cache-control']).toBeUndefined();
+  // ハッシュの付かないファイルは長期キャッシュにしない（Cloudflare は max-age=0 の既定値を付ける）
+  expect(asset.headers()['cache-control'] ?? '').not.toContain('immutable');
 });
 
 test('トップ・マイページ・運営者情報・プライバシーポリシーで CSP 違反が出ない', async ({ page }) => {

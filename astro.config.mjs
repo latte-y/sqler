@@ -7,9 +7,9 @@ import tailwindcss from '@tailwindcss/vite';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 import licenses from './src/integrations/licenses.mjs';
 
-// 本番 URL は環境変数 SITE_URL で渡す（canonical / OGP / sitemap / robots.txt に使われる）。
-// Cloudflare Pages のプロジェクト名に合わせて設定すること（docs/deploy.md）。
-const SITE = (process.env.SITE_URL || 'https://sqler.pages.dev').trim();
+// 本番 URL（canonical / OGP / sitemap / robots.txt に使われる）。別の URL で試すときだけ環境変数 SITE_URL で上書きする。
+// ドメインを変えるときは wrangler.jsonc と .github/workflows/ci.yml も合わせて直すこと。
+const SITE = (process.env.SITE_URL || 'https://sqler.dev').trim();
 
 /** 問題が 0 件のコースのページは sitemap に載せない */
 /** @param {string} course */

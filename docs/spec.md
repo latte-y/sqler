@@ -4,7 +4,7 @@
 
 ## 1. 方針
 
-- **ユーザーの SQL はサーバーで実行しない。** PostgreSQL を WebAssembly 化した PGlite をブラウザの Web Worker で動かし、実行も採点もブラウザ内で完結させる。サーバーは静的ファイル配信のみ（Cloudflare Pages）。
+- **ユーザーの SQL はサーバーで実行しない。** PostgreSQL を WebAssembly 化した PGlite をブラウザの Web Worker で動かし、実行も採点もブラウザ内で完結させる。サーバーは静的ファイル配信のみ（Cloudflare Workers の静的アセット）。
 - **方言は PostgreSQL のみ。** 問題と模範解答は標準 SQL 寄りに書き、MySQL でもほぼそのまま通るようにする。将来 MySQL を足せるよう、模範解答は `answers.postgres` のように方言キーで持つ。
 - **ターゲット**: メインはエンジニアの転職志望者（Web 系・データエンジニア志望）。情報処理試験（基本情報・応用情報・DB スペシャリスト）の受験者は SEO の入口として扱う。
 - **優先順位**: 副収入（問題数・SEO ページ）優先。ただしポートフォリオとして型安全・テスト・CI を整える。
@@ -18,7 +18,7 @@
 | エディタ | CodeMirror 6 + `@codemirror/lang-sql`（PostgreSQL 方言、データセットのテーブル・列で補完） |
 | DB | `@electric-sql/pglite`（ブラウザ: Web Worker / ビルド時と検証スクリプト: Node） |
 | テスト | Vitest（採点ロジック・ヒント）、Playwright（E2E） |
-| CI/CD | GitHub Actions → Cloudflare Pages |
+| CI/CD | GitHub Actions → Cloudflare Workers（静的アセット） |
 | パッケージ管理 | npm |
 
 ## 3. ディレクトリ構成
@@ -211,7 +211,8 @@ analytics / pitfalls と saas データセットは MVP 後。
 
 ## 12. 公開準備（2026-12-10 決定）
 
-- **公開先**: まず Cloudflare Pages の無料サブドメイン（`<project>.pages.dev`）。独自ドメインは後で追加する。本番 URL は環境変数 `SITE_URL` で渡し、`astro.config.mjs` の `site` に使う（未設定時の既定値は `https://sqler.pages.dev`）。
+- **公開先**: `https://sqler.dev`（2026-12-11 変更。当初は pages.dev の無料サブドメインの予定だったが、進捗がドメインごとに保存されるため最初から独自ドメインにする）。Cloudflare Workers の静的アセット機能で配信する（Cloudflare が新規の静的サイトには Pages ではなくこちらを案内しているため）。設定は `wrangler.jsonc`。`workers.dev` の URL は出さない。
+- **公開方法**: `main` への push で GitHub Actions がテストを流し、通ったときだけ公開する。API トークンは公開専用のジョブだけに渡し、E2E は計測 ID なしのビルドで行う。
 - **運営者**: ハンドル名 `latte-y`（GitHub へのリンク付き）。個人のメールアドレスは載せない。
 - **問い合わせ**: Google フォーム。URL は環境変数 `PUBLIC_CONTACT_FORM_URL`。未設定のときは「準備中」と表示する。
 - **ページ追加**:
@@ -219,12 +220,12 @@ analytics / pitfalls と saas データセットは MVP 後。
   - `/privacy/` プライバシーポリシー：取得する情報（アクセス解析、localStorage に保存する進捗。SQL はサーバーに送信しないこと）、Cookie と Google Analytics（Google のポリシーへのリンクとオプトアウト方法）、Cloudflare Web Analytics（Cookie を使わない）、広告・アフィリエイト、**外部送信に関する公表**（送信先・送信される情報・目的の表）、問い合わせ先、改定日。
   - フッターに「運営者情報」「プライバシーポリシー」「GitHub」へのリンク。
 - **アクセス解析**: 両方使う。
-  - Cloudflare Web Analytics：Pages のダッシュボードで有効化する（コードの変更なし）。
+  - Cloudflare Web Analytics：Cloudflare のダッシュボードで有効化する（コードの変更なし）。
   - Google Analytics 4：測定 ID は環境変数 `PUBLIC_GA_ID`。未設定ならタグを出さない。既存の `track(event, props)` を GA4 のイベントに送る（実行、提出と結果、MySQL 書き方ヒントの表示、正解、シェアなど）。問題の SQL 本文は送らない。
 - **OGP 画像**: `public/og.png`（1200×630、サイトと同じダークのトーンで `sqler=#` とキャッチコピー）。生成スクリプトもリポジトリに置く。全ページの既定の OGP 画像にする。`apple-touch-icon` も用意する。
 - **配信設定**: `public/_headers` で `/_astro/*` を長期キャッシュ（immutable）にし、セキュリティヘッダー（`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`、CSP）を付ける。CSP は PGlite（`'wasm-unsafe-eval'`、Worker）、Astro のインラインスクリプト、GA4、Cloudflare Web Analytics が動く範囲で絞る。E2E 用の静的サーバーも `_headers` を解釈して、CSP を含めた状態でテストする。
 - **ブラウザ確認**: Playwright に WebKit（Safari 相当）と Firefox を追加し、ローカルで全ブラウザの E2E を流せるようにする（CI は Chromium のみのまま）。
-- **手順書**: `docs/deploy.md` に、Cloudflare Pages と GitHub の連携、ビルド設定、環境変数、Web Analytics の有効化、GA4 の作成、Google フォームの作成、Search Console への登録と sitemap の送信を書く。
+- **手順書**: `docs/deploy.md` に、ドメインの購入、API トークンと GitHub の変数の登録、公開と差し戻し、Web Analytics の有効化、GA4 の作成、Google フォームの作成、Search Console への登録と sitemap の送信を書く。
 
 ### 12.1 法律面の確認で加えたもの（2026-12-11）
 

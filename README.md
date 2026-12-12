@@ -32,4 +32,4 @@ npm run e2e:all    # 全ブラウザ（Chromium / Firefox / WebKit）。要 npx 
 
 ## 公開
 
-Cloudflare Pages で公開します。手順（環境変数 `SITE_URL` / `PUBLIC_GA_ID` / `PUBLIC_CONTACT_FORM_URL`、Web Analytics、GA4、Google フォーム、Search Console）は [docs/deploy.md](docs/deploy.md) を参照してください。
+`main` に push すると、GitHub Actions がテストを流し、通ったものだけを Cloudflare Workers（静的アセット）で `https://sqler.dev` に公開します。手順（トークンと変数の登録、Web Analytics、GA4、Google フォーム、Search Console）は [docs/deploy.md](docs/deploy.md) を参照してください。

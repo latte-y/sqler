@@ -25,7 +25,7 @@ const TYPES = {
 };
 
 /**
- * dist/_headers（Cloudflare Pages 形式）の簡易パーサー。
+ * dist/_headers（Cloudflare 形式）の簡易パーサー。
  * 行頭に空白のない行が URL パターン（`*` はワイルドカード）、インデントした `Name: value` がヘッダー。
  * 同じヘッダーが複数のルールに当たったときは「, 」で連結する（Cloudflare と同じ）。
  */

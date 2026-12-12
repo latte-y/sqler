@@ -1,0 +1,16 @@
+{
+  // Cloudflare Workers（静的アセットのみ。サーバー側のコードはない）の設定。手順は docs/deploy.md
+  "$schema": "https://unpkg.com/wrangler@4.173.1/config-schema.json",
+  "name": "sqler",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // DNS レコードと証明書は、公開時に Cloudflare が自動で用意する
+  "routes": [{ "pattern": "sqler.dev", "custom_domain": true }],
+  // 同じ内容が別の URL でも開けると、検索結果と進捗（localStorage）が分かれるので止めておく
+  "workers_dev": false,
+  "preview_urls": false
+}
