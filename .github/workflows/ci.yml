@@ -90,11 +90,18 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # 初回は証明書の発行に時間がかかるので、5 分ほど待つ
+      # DNS レコードは公開時に作られるため、直後は「存在しない」という答えが手元の DNS にキャッシュされることがある。
+      # キャッシュを避けて Cloudflare の DNS（DoH）で引き、証明書の発行待ちも含めて 5 分ほど待つ
       - name: 公開されたサイトの確認
         run: |
-          curl -sS --fail --retry 20 --retry-delay 15 --retry-all-errors \
-            -D headers.txt -o index.html https://sqler.dev/
+          for i in $(seq 1 20); do
+            if curl -sS --fail --max-time 20 --doh-url https://cloudflare-dns.com/dns-query \
+                 -D headers.txt -o index.html https://sqler.dev/; then
+              break
+            fi
+            [ "$i" = 20 ] && exit 1
+            sleep 15
+          done
           grep -i '^content-security-policy:' headers.txt
           grep -F '<link rel="canonical" href="https://sqler.dev/"' index.html > /dev/null
           echo "https://sqler.dev/ は正常に表示できます"

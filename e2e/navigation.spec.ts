@@ -119,6 +119,8 @@ test('狭い画面ではドロワーを開いて Esc で閉じられる', async 
   await expect(button).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
+  // ハイドレーションが済む前のクリックは効かないので、済むまで待つ
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0);
   await button.click();
   const dialog = page.getByRole('dialog', { name: '問題一覧' });
   await expect(dialog).toBeVisible();
