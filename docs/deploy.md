@@ -113,7 +113,7 @@ GitHub Actions が公開に使うトークンです。人ではなくアカウ�
 コードの変更は不要です。初回の公開が済んでから行います。
 
 1. 左のメニューの **Observability** → **Analytics** → **Web 分析** を開き、**サイトを追加する**。
-2. `sqler.dev` を選んで追加する。計測タグは Cloudflare が配信時に自動で入れます。
+2. **ホスト名を設定** の欄をクリックし、候補に出る `sqler.dev` を選んで **完了**。計測タグは Cloudflare が配信時に自動で入れます。
 3. 確認：サイトを開き、開発者ツールの Network に `beacon.min.js` が出ること。出ない場合は、一覧の `sqler.dev` の **インストール** 欄が **自動セットアップ** になっているか確認する（dousei-navi.com と同じ）。
 
 配信設定（`public/_headers`）の CSP は、Cloudflare のタグ（`static.cloudflareinsights.com`）と送信先（`cloudflareinsights.com`）を許可済みです。
