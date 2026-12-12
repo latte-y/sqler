@@ -33,45 +33,46 @@ interface Props {
   ariaLabel: string;
 }
 
-// 配色は global.css のトークンに合わせた暗色。背景（#0a0d12）に対して本文・キーワード・文字列・数値はいずれも AA 以上。
+// 配色は VS Code の Dark+。背景（#1e1e1e）に対して本文・キーワード・文字列・数値・コメントはいずれも AA 以上。
 const highlight = HighlightStyle.define([
-  { tag: t.keyword, color: '#9db0ff', fontWeight: '600' },
-  { tag: [t.string, t.special(t.string)], color: '#f0b872' },
-  { tag: [t.number, t.bool, t.null], color: '#c4a7ff' },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: '#7a8799', fontStyle: 'italic' },
-  { tag: [t.typeName, t.standard(t.name)], color: '#5fd7c7' },
-  { tag: [t.operator, t.punctuation], color: '#9aa8bd' },
+  { tag: t.keyword, color: '#569cd6' },
+  { tag: [t.string, t.special(t.string)], color: '#ce9178' },
+  { tag: [t.number], color: '#b5cea8' },
+  { tag: [t.bool, t.null], color: '#569cd6' },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: '#6a9955' },
+  { tag: [t.typeName, t.standard(t.name)], color: '#4ec9b0' },
+  { tag: [t.operator, t.punctuation], color: '#d4d4d4' },
 ]);
 
 const theme = EditorView.theme(
   {
     '&': {
       fontSize: '14px',
-      backgroundColor: '#0a0d12',
-      color: '#d9e0ea',
+      backgroundColor: '#1e1e1e',
+      color: '#d4d4d4',
     },
     '&.cm-focused': { outline: 'none' },
     '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.65' },
-    '.cm-content': { caretColor: '#8fa6ff', padding: '10px 0' },
-    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#8fa6ff', borderLeftWidth: '2px' },
+    '.cm-content': { caretColor: '#aeafad', padding: '10px 0' },
+    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#aeafad', borderLeftWidth: '2px' },
     '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
-      { backgroundColor: '#2c3a63' },
-    '.cm-gutters': { backgroundColor: '#0a0d12', color: '#5f6c7e', border: 'none', borderRight: '1px solid #1c232d' },
+      { backgroundColor: '#264f78' },
+    '.cm-gutters': { backgroundColor: '#1e1e1e', color: '#858585', border: 'none', borderRight: '1px solid #2d2d2d' },
     '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 14px' },
-    '.cm-activeLine': { backgroundColor: '#ffffff08' },
-    '.cm-activeLineGutter': { backgroundColor: '#ffffff08', color: '#93a0b2' },
-    '&.cm-focused .cm-matchingBracket': { backgroundColor: '#2c3a63', outline: 'none' },
+    '.cm-activeLine': { backgroundColor: '#ffffff0a' },
+    '.cm-activeLineGutter': { backgroundColor: '#ffffff0a', color: '#c6c6c6' },
+    '&.cm-focused .cm-matchingBracket': { backgroundColor: '#0064001a', outline: '1px solid #888888' },
     '.cm-tooltip': {
-      backgroundColor: '#1c232d',
-      border: '1px solid #3a4658',
+      backgroundColor: '#252526',
+      border: '1px solid #454545',
       borderRadius: '6px',
-      color: '#d9e0ea',
+      color: '#d4d4d4',
       overflow: 'hidden',
     },
     '.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-mono)', fontSize: '13px' },
-    '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: '#26304f', color: '#f1f5fa' },
-    '.cm-completionDetail': { color: '#93a0b2' },
-    '.cm-completionMatchedText': { color: '#9db0ff', textDecoration: 'none', fontWeight: '700' },
+    '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: '#04395e', color: '#ffffff' },
+    '.cm-completionDetail': { color: '#a0a0a0' },
+    '.cm-completionMatchedText': { color: '#2aaaff', textDecoration: 'none', fontWeight: '700' },
   },
   { dark: true },
 );

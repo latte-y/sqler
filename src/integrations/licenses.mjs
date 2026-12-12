@@ -6,8 +6,11 @@ import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** CSS や HTML 内のスクリプトに取り込まれ、JS のモジュールとしては現れないパッケージ */
-const EXTRA_PACKAGES = ['astro', 'tailwindcss', '@tailwindcss/typography'];
+/**
+ * CSS や HTML 内のスクリプトに取り込まれ、JS のモジュールとしては現れないパッケージ。
+ * @shikijs/themes はビルド時にコードの色付けに使い、配色（dark-plus）が HTML に残る
+ */
+const EXTRA_PACKAGES = ['astro', 'tailwindcss', '@tailwindcss/typography', '@shikijs/themes'];
 
 /** PGlite の wasm に組み込まれているもの（PGlite のビルド設定のリンク対象）。本文は src/licenses/ に置く */
 const NATIVE = [
@@ -19,6 +22,16 @@ const NATIVE = [
   { name: 'LZ4', license: 'BSD-2-Clause', url: 'https://lz4.org/', file: 'lz4.txt' },
   { name: 'Emscripten', license: 'MIT / NCSA', url: 'https://emscripten.org/', file: 'emscripten.txt' },
   { name: 'musl', license: 'MIT', url: 'https://musl.libc.org/', file: 'musl.txt' },
+];
+
+/** 配色を借りているもの（コードの色付けと SQL エディタの配色）。本文は src/licenses/ に置く */
+const DESIGN = [
+  {
+    name: 'Visual Studio Code の Dark+ テーマ',
+    license: 'MIT',
+    url: 'https://github.com/microsoft/vscode',
+    file: 'vscode-dark-plus.txt',
+  },
 ];
 
 const LICENSE_FILE = /^(licen[sc]e|copying|notice)([.-].*)?$/i;
@@ -112,11 +125,21 @@ export default function licenses() {
               readFileSync(new URL(`src/licenses/${n.file}`, root), 'utf8').trim(),
             ].join('\n'),
           ),
+          ...DESIGN.map((n) =>
+            [
+              line,
+              `${n.name}（サイトの配色の元にしたもの）`,
+              `License: ${n.license}`,
+              n.url,
+              '',
+              readFileSync(new URL(`src/licenses/${n.file}`, root), 'utf8').trim(),
+            ].join('\n'),
+          ),
         ].join('\n\n');
         const file = fileURLToPath(new URL('licenses/third-party.txt', dir));
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, out + '\n');
-        logger.info(`ライセンス一覧: npm ${packages.length} 件 + wasm 内 ${NATIVE.length} 件`);
+        logger.info(`ライセンス一覧: npm ${packages.length} 件 + wasm 内 ${NATIVE.length} 件 + 配色 ${DESIGN.length} 件`);
       },
     },
   };

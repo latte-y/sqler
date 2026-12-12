@@ -2,7 +2,7 @@
  * 依存なしの軽い紙吹雪（canvas）。初回正解のときだけ使う。prefers-reduced-motion のときは何もしない。
  * 約 2.4 秒で終わり、canvas は自動で取り除く。
  */
-const COLORS = ['#8fa6ff', '#4ade9a', '#f5b94b', '#ff7b8a', '#c4a7ff', '#5fd7c7'];
+const COLORS = ['#3794ff', '#89d185', '#cca700', '#f48771', '#c586c0', '#4ec9b0'];
 
 export function launchConfetti(count = 110): void {
   if (typeof window === 'undefined') return;

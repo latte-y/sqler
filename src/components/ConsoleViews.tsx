@@ -547,10 +547,10 @@ function NextProblemCta({ slug, order }: { slug: string; order: NavProblem[] }) 
           ref={ref}
           href={`/problems/${next.slug}/`}
           data-testid="next-link"
-          className="group flex items-center justify-between gap-4 rounded-xl border border-accent bg-accent px-5 py-4 text-ink-950 no-underline shadow-[0_0_0_4px_rgba(143,166,255,0.18)] transition hover:bg-accent-strong hover:shadow-[0_0_0_6px_rgba(143,166,255,0.25)]"
+          className="group flex items-center justify-between gap-4 rounded-xl border border-btn bg-btn px-5 py-4 text-white no-underline shadow-[0_0_0_4px_rgba(55,148,255,0.2)] transition hover:bg-btn-hover hover:shadow-[0_0_0_6px_rgba(55,148,255,0.28)]"
         >
           <span className="min-w-0">
-            <span className="mono block text-xs font-semibold tracking-wider opacity-70">次の問題 →</span>
+            <span className="mono block text-xs font-semibold tracking-wider opacity-85">次の問題 →</span>
             <span className="mt-0.5 block text-lg leading-snug font-bold">
               <span className="sr-only">次の問題へ：</span>
               {next.title}

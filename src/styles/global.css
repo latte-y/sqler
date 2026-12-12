@@ -2,10 +2,11 @@
 @plugin '@tailwindcss/typography';
 
 /*
- * sqler のテーマ: 「psql の端末」を IDE に仕立てたダーク基調。
- *  - ink: 青みの強い墨色の面（影ではなく面の明度差で階層を作る）
- *  - periwinkle: 主役のアクセント（キーワード・主ボタン・現在地）
- *  - ok / bad / warn: 判定の色（Accepted は緑、Wrong Answer は赤、注意は琥珀）
+ * sqler のテーマ: VS Code の Dark+ に寄せたダーク基調。
+ *  - ink: 無彩色のグレーの面（エディタ #1e1e1e・サイドバー #252526 と同じ明度差で階層を作る）
+ *  - accent: VS Code の青（リンク・現在地）。主ボタンは VS Code のボタンと同じ濃い青に白文字
+ *  - ok / bad / warn: 判定の色（Accepted は緑、Wrong Answer は赤、注意は黄）
+ *  - コードの色は Dark+ の構文ハイライト（キーワード #569cd6、関数 #dcdcaa、文字列 #ce9178 など）
  * 日本語の文章は読みやすい和文ゴシックのまま、コード・数値・統計・UI の小さな部品だけ等幅にする。
  */
 @theme {
@@ -13,29 +14,43 @@
     'Yu Gothic UI', 'Yu Gothic', Meiryo, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Noto Sans Mono CJK JP', monospace;
 
-  --color-ink-950: #0a0d12;
-  --color-ink-900: #0f131a;
-  --color-ink-800: #151a22;
-  --color-ink-700: #1c232d;
-  --color-ink-600: #283140;
-  --color-ink-500: #3a4658;
+  --color-ink-950: #181818;
+  --color-ink-900: #1e1e1e;
+  --color-ink-800: #252526;
+  --color-ink-700: #2d2d2d;
+  --color-ink-600: #3c3c3c;
+  --color-ink-500: #4e4e4e;
 
-  --color-fg: #d9e0ea;
-  --color-fg-strong: #f1f5fa;
-  --color-mute: #93a0b2;
-  --color-dim: #6b788a;
+  --color-fg: #d4d4d4;
+  --color-fg-strong: #f0f0f0;
+  --color-mute: #a0a0a0;
+  --color-dim: #8b8b8b;
 
-  --color-accent: #8fa6ff;
-  --color-accent-strong: #a9baff;
-  --color-accent-dim: #26304f;
+  --color-accent: #3794ff;
+  --color-accent-strong: #4daafc;
+  --color-accent-dim: #04395e;
 
-  --color-ok: #4ade9a;
-  --color-ok-dim: #11301f;
-  --color-bad: #ff7b8a;
-  --color-bad-dim: #3a1820;
-  --color-warn: #f5b94b;
-  --color-warn-dim: #35280e;
-  --color-violet: #c4a7ff;
+  /* 主ボタン（VS Code の button.background / hoverBackground） */
+  --color-btn: #0e639c;
+  --color-btn-hover: #1177bb;
+
+  --color-ok: #89d185;
+  --color-ok-dim: #1d3320;
+  --color-bad: #f48771;
+  --color-bad-dim: #3d1f1c;
+  --color-warn: #cca700;
+  --color-warn-dim: #332b0d;
+  --color-violet: #c586c0;
+
+  /* 構文ハイライト（Dark+） */
+  --color-syn-keyword: #569cd6;
+  --color-syn-function: #dcdcaa;
+  --color-syn-string: #ce9178;
+  --color-syn-number: #b5cea8;
+  --color-syn-comment: #6a9955;
+  --color-syn-type: #4ec9b0;
+  --color-syn-variable: #9cdcfe;
+  --color-syn-linenum: #858585;
 
   --breakpoint-xl: 80rem;
 }
@@ -61,7 +76,7 @@
     @apply outline-2 outline-offset-2 outline-accent;
   }
   ::selection {
-    background: #34416b;
+    background: #264f78;
   }
   /* 細いスクロールバー（各パネルが独立してスクロールするため） */
   * {
@@ -94,7 +109,7 @@
 .btn {
   @apply inline-flex items-center justify-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-wait disabled:opacity-60;
 }
-.btn-primary { @apply border-accent bg-accent text-ink-950 hover:bg-accent-strong; }
+.btn-primary { @apply border-btn bg-btn text-white hover:border-btn-hover hover:bg-btn-hover; }
 .btn-secondary { @apply border-ink-500 bg-ink-700 text-fg hover:border-mute hover:bg-ink-600; }
 .tab {
   @apply relative inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium text-mute transition-colors hover:text-fg-strong;
@@ -110,7 +125,7 @@
 }
 /* ---- 問題パネル・解説（Markdown 由来）。typography プラグインは utilities 層なので、上書きは層の外に置く ---- */
 .prose {
-  --tw-prose-body: #cfd7e3;
+  --tw-prose-body: #cccccc;
   --tw-prose-headings: var(--color-fg-strong);
   --tw-prose-lead: var(--color-mute);
   --tw-prose-links: var(--color-accent);
@@ -121,8 +136,8 @@
   --tw-prose-quotes: var(--color-fg);
   --tw-prose-quote-borders: var(--color-accent-dim);
   --tw-prose-captions: var(--color-mute);
-  --tw-prose-code: #e6c78f;
-  --tw-prose-pre-code: #d9e0ea;
+  --tw-prose-code: var(--color-syn-string);
+  --tw-prose-pre-code: var(--color-fg);
   --tw-prose-pre-bg: var(--color-ink-950);
   --tw-prose-th-borders: var(--color-ink-500);
   --tw-prose-td-borders: var(--color-ink-600);
@@ -176,7 +191,7 @@
   @apply text-dim italic;
 }
 .data-table td.is-num {
-  @apply text-right text-violet tabular-nums;
+  @apply text-right text-syn-number tabular-nums;
 }
 .data-table td.is-idx,
 .data-table th.is-idx {
