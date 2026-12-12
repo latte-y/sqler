@@ -1,0 +1,163 @@
+---
+import { Code } from 'astro:components';
+import Base from '../../layouts/Base.astro';
+import AffiliateSlot from '../../components/AffiliateSlot.astro';
+import CourseProblemList from '../../components/CourseProblemList';
+import { DIFFICULTY_LABEL } from '../../data/courses';
+import { TIPS, TIP_BY_SLUG } from '../../data/tips';
+import { getTipProblems } from '../../lib/problems';
+import { renderMarkdown } from '../../lib/build/markdown';
+import { runTipExample } from '../../lib/build/tip-examples';
+
+export function getStaticPaths() {
+  return TIPS.map((t) => ({ params: { tip: t.slug } }));
+}
+
+const tip = TIP_BY_SLUG[Astro.params.tip as string];
+const problems = await getTipProblems(tip);
+const items = problems.map((p, i) => ({
+  slug: p.slug,
+  order: i + 1,
+  title: p.entry.data.title,
+  difficulty: p.entry.data.difficulty,
+  difficultyLabel: DIFFICULTY_LABEL[p.entry.data.difficulty],
+  tags: p.entry.data.tags,
+}));
+
+// 本文の Markdown と、例の実行結果（ビルド時にサンプルデータで実行）
+const introHtml = await renderMarkdown(tip.intro);
+const sections = await Promise.all(
+  tip.sections.map(async (s, i) => ({
+    id: `s${i + 1}`,
+    heading: s.heading,
+    bodyHtml: await renderMarkdown(s.body),
+    afterHtml: s.after ? await renderMarkdown(s.after) : undefined,
+    examples: await Promise.all(
+      (s.examples ?? []).map(async (ex) => ({ ...ex, output: await runTipExample(tip.slug, ex) })),
+    ),
+  })),
+);
+const others = TIPS.filter((t) => t.slug !== tip.slug);
+const display = (v: unknown) => (v === null ? 'NULL' : String(v));
+const DATASET_TABLES = { ec: 'EC サイト', company: '社員・部署' } as const;
+---
+
+<Base fullTitle={`${tip.title} - sqler`} description={tip.description} ogType="article">
+  <article class="mx-auto max-w-3xl">
+    <nav aria-label="パンくず" class="mono mb-4 text-xs text-mute">
+      <a href="/" class="text-mute hover:text-fg-strong">トップ</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/tips/" class="text-mute hover:text-fg-strong">SQL Tips</a>
+      <span aria-hidden="true"> / </span>
+      <span>{tip.name}</span>
+    </nav>
+    <h1 class="text-2xl leading-snug font-bold text-fg-strong sm:text-3xl">{tip.title}</h1>
+    <div class="prose mt-4 max-w-none" set:html={introHtml} />
+
+    <nav aria-labelledby="toc-heading" class="mt-6 rounded-lg border border-ink-600 bg-ink-800 p-4 text-sm">
+      <h2 id="toc-heading" class="font-bold text-fg-strong">このページの内容</h2>
+      <ol class="mt-2 list-decimal space-y-1 pl-5">
+        {sections.map((s) => <li><a href={`#${s.id}`} class="text-fg hover:text-accent-strong">{s.heading}</a></li>)}
+        <li><a href="#summary" class="text-fg hover:text-accent-strong">まとめ</a></li>
+        <li><a href="#problems" class="text-fg hover:text-accent-strong">練習問題（{items.length} 問）</a></li>
+      </ol>
+    </nav>
+
+    {
+      sections.map((s) => (
+        <section aria-labelledby={s.id} class="mt-10">
+          <h2 id={s.id} class="scroll-mt-20 border-b border-ink-600 pb-2 text-xl font-bold text-fg-strong">
+            {s.heading}
+          </h2>
+          <div class="prose mt-4 max-w-none" set:html={s.bodyHtml} />
+          {s.examples.map((ex) => (
+            <figure class="mt-5 overflow-hidden rounded-lg border border-ink-600 bg-ink-800">
+              <figcaption class="flex flex-wrap items-center gap-2 border-b border-ink-600 px-3.5 py-2 text-sm">
+                {ex.label === 'ng' && <span class="chip chip-hard">NG</span>}
+                {ex.label === 'ok' && <span class="chip chip-easy">OK</span>}
+                {ex.caption && <span class="text-fg">{ex.caption}</span>}
+                <span class="mono ml-auto text-xs text-dim">データ: {DATASET_TABLES[ex.dataset ?? 'ec']}</span>
+              </figcaption>
+              <div class="text-sm leading-relaxed [&_pre]:px-3.5 [&_pre]:py-3">
+                <Code code={ex.sql} lang="sql" theme="github-dark-default" wrap />
+              </div>
+              <div class="border-t border-ink-600 p-3.5">
+                <p class="mono mb-2 text-xs text-mute">実行結果</p>
+                {ex.output.kind === 'error' ? (
+                  <p class="mono rounded-md border border-bad/40 bg-bad-dim px-3 py-2 text-xs break-words text-bad">
+                    ERROR: {ex.output.message}
+                  </p>
+                ) : (
+                  <>
+                    {ex.output.total > 0 && (
+                      <div class="table-scroll">
+                        <table class="data-table">
+                          <thead>
+                            <tr>{ex.output.fields.map((f) => <th scope="col">{f.name}</th>)}</tr>
+                          </thead>
+                          <tbody>
+                            {ex.output.rows.map((row) => (
+                              <tr>
+                                {row.map((v, i) => (
+                                  <td
+                                    class:list={[
+                                      v === null && 'is-null',
+                                      v !== null && ex.output.kind === 'rows' && ex.output.fields[i].numeric && 'is-num',
+                                    ]}
+                                  >
+                                    {display(v)}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    <p class="mono mt-1.5 text-xs text-mute">
+                      {ex.output.total > ex.output.rows.length
+                        ? `(${ex.output.total} rows、先頭 ${ex.output.rows.length} 行を表示)`
+                        : `(${ex.output.total} rows)`}
+                    </p>
+                  </>
+                )}
+              </div>
+            </figure>
+          ))}
+          {s.afterHtml && <div class="prose mt-5 max-w-none" set:html={s.afterHtml} />}
+        </section>
+      ))
+    }
+
+    <section aria-labelledby="summary" class="mt-12 rounded-lg border border-accent/40 bg-ink-800 p-5">
+      <h2 id="summary" class="scroll-mt-20 text-lg font-bold text-fg-strong">まとめ</h2>
+      <ul class="mt-3 list-disc space-y-2 pl-5 leading-7 text-fg">
+        {tip.summary.map((s) => <li>{s}</li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="problems" class="mt-12">
+      <h2 id="problems" class="scroll-mt-20 text-xl font-bold text-fg-strong">練習問題（{items.length} 問）</h2>
+      <p class="mt-1 mb-4 text-sm text-mute">
+        読んだら、実際に書いて確かめましょう。易しい順に並んでいます。ブラウザ上で SQL を実行して正誤を判定できます。
+      </p>
+      <CourseProblemList client:load items={items} />
+    </section>
+
+    <section aria-labelledby="others-heading" class="mt-12">
+      <h2 id="others-heading" class="mb-3 text-base font-bold text-fg-strong">ほかの Tips</h2>
+      <ul class="grid gap-2 sm:grid-cols-2">
+        {
+          others.map((t) => (
+            <li>
+              <a href={`/tips/${t.slug}/`} class="text-fg hover:text-accent-strong">
+                {t.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <div class="mt-8"><AffiliateSlot slot="course" /></div>
+  </article>
+</Base>

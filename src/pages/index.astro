@@ -23,6 +23,28 @@ const courses = COURSES.map((course) => {
   }));
   return { course, count: list.length, byDifficulty, slugs: list.map((p) => p.slug) };
 });
+const FAQ = [
+  {
+    q: '登録やインストールは必要ですか？',
+    a: 'どちらも不要で、無料で使えます。SQL はお使いのブラウザの中で実行され、サーバーには送信されません。解いた記録もこのブラウザに保存されます。',
+  },
+  {
+    q: 'どのデータベースの SQL ですか？',
+    a: 'PostgreSQL で実行します。標準 SQL に近い書き方の問題なので、MySQL でもほぼそのまま通ります。MySQL 独自の書き方をしたときは、PostgreSQL での書き方をヒントで表示します。',
+  },
+  {
+    q: '正解はどう判定されますか？',
+    a: '「実行」は画面に出ているサンプルデータで結果を確かめるだけです。「提出」すると、サンプルに加えて見えないテスト用データ 2 種でも同じ SQL を実行し、3 種すべてで期待どおりの結果になれば正解です。たまたまサンプルにだけ合う SQL は通りません。',
+  },
+  {
+    q: 'どんな人に向いていますか？',
+    a: 'SQL をこれから覚える人、エンジニアへの転職や面接の準備をしている人、基本情報・応用情報・データベーススペシャリスト試験の SQL 対策をしたい人に向けた問題を用意しています。',
+  },
+  {
+    q: '解けないときは？',
+    a: '問題ごとにヒントと解説があります。解説では、模範解答と考え方を説明しています。',
+  },
+];
 const first = courses.find((c) => c.count > 0);
 const firstProblem = first
   ? problems.find((p) => p.entry.data.course === first.course.id)
@@ -34,12 +56,9 @@ const firstProblem = first
     <div>
       <p class="mono text-sm text-accent">sqler=# <span class="text-mute">\i practice.sql</span></p>
       <h1 class="mt-4 text-3xl leading-tight font-bold tracking-tight text-fg-strong sm:text-[2.6rem] sm:leading-[1.25]">
-        SQL は、<br class="hidden sm:block" />解いた数だけ<span class="text-accent">強くなる</span>。
+        SQL の練習問題を、<br class="hidden sm:block" /><span class="text-accent">ブラウザで解く</span>。
       </h1>
-      <p class="mt-5 max-w-xl text-[1.0625rem] leading-8 text-fg">
-        問題を読んで SQL を書き、その場で実行して正誤を判定。インストールも登録も不要です。
-        基礎から JOIN・ウィンドウ関数まで、エンジニアの転職準備や情報処理試験の対策に使えます。
-      </p>
+      <p class="mt-5 max-w-xl text-[1.0625rem] leading-8 text-fg">登録不要・無料。書いた SQL をその場で実行して採点します。</p>
       <div class="mt-7 flex flex-wrap items-center gap-3">
         {
           firstProblem && (
@@ -80,26 +99,11 @@ const firstProblem = first
     </div>
   </section>
 
-  <ul class="mt-10 grid gap-px overflow-hidden rounded-lg border border-ink-600 bg-ink-600 text-sm sm:grid-cols-3">
-    <li class="bg-ink-800 p-4">
-      <p class="mono mb-1 text-xs text-accent">browser-only</p>
-      <strong class="block text-fg-strong">ブラウザだけで完結</strong>
-      <span class="text-mute">SQL は手元のブラウザで実行されます。サーバーには送信されません。</span>
-    </li>
-    <li class="bg-ink-800 p-4">
-      <p class="mono mb-1 text-xs text-accent">postgresql</p>
-      <strong class="block text-fg-strong">PostgreSQL で実行</strong>
-      <span class="text-mute">標準 SQL 寄りの問題なので、MySQL でもほぼそのまま通ります。</span>
-    </li>
-    <li class="bg-ink-800 p-4">
-      <p class="mono mb-1 text-xs text-accent">3 test cases</p>
-      <strong class="block text-fg-strong">隠しテストケースで採点</strong>
-      <span class="text-mute">提出は 3 種のデータで判定。解説・ヒントとレベル・連続日数つき。</span>
-    </li>
-  </ul>
-
   <section aria-labelledby="courses-heading" class="mt-14 scroll-mt-20">
-    <h2 id="courses-heading" class="mb-4 text-lg font-bold text-fg-strong">コース一覧</h2>
+    <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="courses-heading" class="text-lg font-bold text-fg-strong">コース一覧</h2>
+      <a href="/tips/" class="text-sm text-accent">SQL の書き方 Tips →</a>
+    </div>
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
         courses.map(({ course, count, byDifficulty, slugs }) => (
@@ -135,6 +139,20 @@ const firstProblem = first
         ))
       }
     </ul>
+  </section>
+
+  <section aria-labelledby="faq-heading" class="mt-14">
+    <h2 id="faq-heading" class="mb-4 text-lg font-bold text-fg-strong">よくある質問</h2>
+    <div class="divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-800">
+      {
+        FAQ.map((f) => (
+          <details class="group px-4 py-3">
+            <summary class="cursor-pointer font-medium text-fg-strong marker:text-mute">{f.q}</summary>
+            <p class="mt-2 text-sm leading-7 text-fg">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
   </section>
 
   <div class="mt-10"><AffiliateSlot slot="home" /></div>

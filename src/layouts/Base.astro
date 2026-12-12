@@ -24,6 +24,7 @@ const maxW = 'max-w-6xl';
 const difficulties = Object.fromEntries((await getAllProblems()).map((p) => [p.slug, p.entry.data.difficulty]));
 const fullTitle = fullTitleProp ?? (title ? `${title} | SQL練習問題 ${SITE_NAME}` : `SQL練習問題 ${SITE_NAME}`);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const inTips = Astro.url.pathname.startsWith('/tips/');
 const ogImage = new URL('/og.png', Astro.site).href;
 const gaId = import.meta.env.PUBLIC_GA_ID?.trim();
 ---
@@ -89,6 +90,18 @@ const gaId = import.meta.env.PUBLIC_GA_ID?.trim();
               </a>
             )
           }
+          <nav aria-label="メイン">
+            <a
+              href="/tips/"
+              aria-current={inTips ? 'page' : undefined}
+              class:list={[
+                'text-sm font-medium no-underline hover:text-accent-strong',
+                inTips ? 'text-accent-strong' : 'text-fg',
+              ]}
+            >
+              Tips
+            </a>
+          </nav>
           <HeaderStatus client:load difficulties={difficulties} />
         </div>
       </div>

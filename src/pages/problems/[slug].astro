@@ -9,6 +9,7 @@ import Workspace from '../../components/Workspace';
 import ProblemNav, { ProblemNavButton, type NavCourse } from '../../components/ProblemNav';
 import { COURSES, COURSE_BY_ID, DATASET_LABEL, DIFFICULTY_LABEL } from '../../data/courses';
 import { getAllProblems, getOrderedProblems } from '../../lib/problems';
+import { tagHref } from '../../data/tips';
 import { computeExpectedAll } from '../../lib/build/problem-data';
 import { getDatasetInfo } from '../../lib/build/dataset-info';
 import { renderMarkdown } from '../../lib/build/markdown';
@@ -98,7 +99,16 @@ const chipClass = { easy: 'chip-easy', medium: 'chip-medium', hard: 'chip-hard' 
             <p class="mt-3 flex flex-wrap items-center gap-1.5">
               <span class:list={['chip', chipClass]}>{DIFFICULTY_LABEL[data.difficulty]}</span>
               <span class="chip chip-tag">データ: {DATASET_LABEL[data.dataset]}</span>
-              {data.tags.map((t) => <span class="chip chip-tag">{t}</span>)}
+              {
+                data.tags.map((t) => {
+                  const href = tagHref(t);
+                  return href ? (
+                    <a href={href} class="chip chip-tag no-underline hover:text-fg-strong">{t}</a>
+                  ) : (
+                    <span class="chip chip-tag">{t}</span>
+                  );
+                })
+              }
             </p>
           </header>
 

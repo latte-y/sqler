@@ -23,7 +23,7 @@ const empty = items.length === 0;
 ---
 
 <Base
-  title={`${course.title}コースの問題一覧`}
+  fullTitle={empty ? `${course.title}コース（準備中）- sqler` : `${course.seoTitle} 全 ${items.length} 問 - sqler`}
   description={`${course.description}${empty ? '（準備中）' : `全 ${items.length} 問。`}`}
   noindex={empty}
 >

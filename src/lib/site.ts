@@ -8,6 +8,7 @@ export const POSTGRES_NOTICE =
   'Postgres および PostgreSQL は、PostgreSQL Community Association of Canada の商標または登録商標です。sqler は、同団体および PostgreSQL プロジェクトと提携しておらず、後援や承認を受けたものでもありません。';
 /** フッターなどに並べるサイト情報へのリンク */
 export const SITE_LINKS = [
+  { href: '/tips/', label: 'SQL Tips' },
   { href: '/about/', label: '運営者情報' },
   { href: '/privacy/', label: 'プライバシーポリシー' },
   { href: '/licenses/', label: 'ライセンス' },

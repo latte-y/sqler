@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TIPS } from '../../data/tips';
+import { getTipProblems } from '../../lib/problems';
+
+const tips = await Promise.all(TIPS.map(async (t) => ({ tip: t, count: (await getTipProblems(t)).length })));
+---
+
+<Base
+  fullTitle="SQL Tips：書き方のコツとよくある間違い - sqler"
+  description="SQL の書き方のコツと、よくある間違いを技法ごとにまとめました。WHERE、GROUP BY、LEFT JOIN、自己結合、サブクエリ、WITH 句、NULL、日付、RANK・ROW_NUMBER を、実行結果つきで解説します。"
+>
+  <nav aria-label="パンくず" class="mono mb-4 text-xs text-mute">
+    <a href="/" class="text-mute hover:text-fg-strong">トップ</a>
+    <span aria-hidden="true"> / </span>
+    <span>SQL Tips</span>
+  </nav>
+  <h1 class="text-2xl font-bold text-fg-strong sm:text-3xl">SQL Tips：書き方のコツとよくある間違い</h1>
+  <p class="mt-2 max-w-3xl text-mute">
+    エラーにならないのに結果がおかしい、という SQL の落とし穴を、間違った書き方と正しい書き方の実行結果を比べながら解説します。各ページの最後に、その技法の練習問題があります。
+  </p>
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+    {
+      tips.map(({ tip, count }) => (
+        <li>
+          <a
+            href={`/tips/${tip.slug}/`}
+            class="group block h-full rounded-lg border border-ink-600 bg-ink-800 p-4 text-fg no-underline transition hover:border-accent/60 hover:bg-ink-700"
+          >
+            <h2 class="font-bold text-fg-strong group-hover:text-accent-strong">{tip.title}</h2>
+            <p class="mt-2 text-sm text-mute">{tip.description}</p>
+            <p class="mono mt-3 text-xs text-fg">練習問題 {count} 問</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
