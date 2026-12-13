@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const LAST_BASICS = '/problems/orders-per-month/';
+const LAST_BASICS = '/problems/birthday-month-users/';
 const FIRST_JOIN_TITLE = '注文件数';
 const FIRST_JOIN = '/problems/order-count-per-user/';
 
@@ -39,8 +39,8 @@ test.describe('問題ナビ（PC 幅）', () => {
     // 正解
     await submitSql(
       page,
-      `SELECT TO_CHAR(ordered_at, 'YYYY-MM') AS order_month, COUNT(*) AS order_count
-       FROM orders GROUP BY TO_CHAR(ordered_at, 'YYYY-MM') ORDER BY order_month`,
+      `SELECT id, name, birth_date FROM users
+       WHERE EXTRACT(MONTH FROM birth_date) = 12 ORDER BY id`,
     );
     await expect(page.getByTestId('verdict')).toHaveText('Accepted', { timeout: 30_000 });
     await expect(current.locator('[data-status="solved"]')).toHaveCount(1);
