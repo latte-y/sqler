@@ -20,6 +20,7 @@ import { launchConfetti } from '../lib/confetti';
 import { track } from '../lib/track';
 import type { DatasetName } from '../lib/problem-schema';
 import type { TestCaseId } from '../lib/test-cases';
+import { withCheck } from '../lib/check-sql';
 
 interface Props {
   slug: string;
@@ -28,6 +29,8 @@ interface Props {
   courseTitle: string;
   dataset: DatasetName;
   ordered: boolean;
+  /** テーブルを作る問題で、解答のあとに実行して採点に使う SELECT */
+  check?: string;
   /** テストケースごとの期待結果（sample / hidden1 / hidden2） */
   expectedCases: Record<TestCaseId, ResultSet>;
   schema: EditorSchema;
@@ -44,7 +47,7 @@ const TABS: { id: ConsoleTab; label: string }[] = [
   { id: 'submit', label: '提出結果' },
 ];
 
-export default function Workspace({ slug, title, courseId, courseTitle, dataset, ordered, expectedCases, schema, order }: Props) {
+export default function Workspace({ slug, title, courseId, courseTitle, dataset, ordered, check, expectedCases, schema, order }: Props) {
   const [initialSql, setInitialSql] = useState<string | null>(null);
   const [solved, setSolved] = useState(false);
   const [busy, setBusy] = useState<Busy>(null);
@@ -119,7 +122,7 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
     () =>
       withBusy('run', async (runner, sql) => {
         track('run', { slug });
-        const execution = toCaseExecution(await runner.run(dataset, sql));
+        const execution = toCaseExecution(await runner.run(dataset, withCheck(sql, check)));
         const runHints = execution.kind === 'error' ? detectMysqlHints(sql) : [];
         if (runHints.length > 0) track('mysql_hint', { slug, hint_ids: runHints.map((h) => h.id).join(',') });
         const verdict =
@@ -139,7 +142,7 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
         );
         if (execution.kind === 'timeout') track('timeout', { slug });
       }),
-    [withBusy, slug, dataset, ordered, expectedCases],
+    [withBusy, slug, dataset, ordered, check, expectedCases],
   );
 
   /** 提出: 全テストケースで採点し、進捗に記録する。 */
@@ -147,7 +150,7 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
     () =>
       withBusy('submit', async (runner, sql) => {
         setProgress({ phase: 'preparing', index: 1, total: 3 });
-        const runs = await runner.submit(dataset, sql, setProgress);
+        const runs = await runner.submit(dataset, withCheck(sql, check), setProgress);
         const submission = evaluateSubmission(runs, expectedCases, ordered);
         const failure = submission.firstFailure?.failure ?? null;
         const verdict = describeVerdict(failure);
@@ -180,7 +183,7 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
           }${reward?.leveledUp ? `レベルアップ、Lv.${reward.after.level} ${reward.after.title}。` : ''}`,
         );
       }),
-    [withBusy, slug, dataset, ordered, expectedCases, difficulties],
+    [withBusy, slug, dataset, ordered, check, expectedCases, difficulties],
   );
 
   const onTabKey = (e: React.KeyboardEvent) => {

@@ -32,6 +32,11 @@ export const problemSchema = z.object({
   tags: z.array(z.string().min(1)),
   statement: z.string().min(1),
   answers: z.object({ postgres: z.string().min(1) }),
+  /**
+   * テーブルを作る・更新する問題で、解答のあとに実行する確認用の SELECT。
+   * 指定すると、解答の結果ではなくこの SELECT の結果で採点する（模範解答・誤答・利用者の SQL のどれも同じ）。
+   */
+  check: z.string().min(1).optional(),
   wrongAnswers: z
     .array(z.object({ sql: z.string().min(1), reason: z.string().min(1) }))
     .optional(),

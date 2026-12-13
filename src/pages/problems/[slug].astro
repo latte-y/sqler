@@ -122,6 +122,16 @@ const topicLabel = /[A-Za-z0-9)]$/.test(topicTag) ? `${topicTag} ` : topicTag;
 
           <section aria-labelledby="expected-heading">
             <h2 id="expected-heading" class="mb-2 text-sm font-bold text-fg-strong">期待される出力</h2>
+            {
+              data.check && (
+                <div class="mb-3 text-sm">
+                  <p class="mb-1.5 text-mute">
+                    この問題は、あなたの SQL を実行したあとに次の SELECT を実行し、その結果で採点します（「実行」でも同じ SELECT の結果が表示されます）。
+                  </p>
+                  <Code code={data.check.trim()} lang="sql" themes={{ light: 'github-light', dark: 'dark-plus' }} defaultColor="dark" wrap />
+                </div>
+              )
+            }
             <div class="table-scroll">
               <table class="data-table">
                 <caption class="sr-only">期待される出力</caption>
@@ -211,6 +221,7 @@ const topicLabel = /[A-Za-z0-9)]$/.test(topicTag) ? `${topicTag} ` : topicTag;
         courseTitle={course.title}
         dataset={data.dataset}
         ordered={data.ordered}
+        check={data.check}
         expectedCases={expectedCases}
         schema={editorSchema}
         order={navOrder}

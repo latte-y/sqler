@@ -9,6 +9,7 @@ import { DATASET_NAMES, TEST_CASES, type TestCaseId, parseProblemPath, problemSc
 import { judge, type ResultSet } from '../src/lib/judge';
 import { describeJudgeResult } from '../src/lib/judge/messages';
 import { getPristine, runAnswer, runAnswerShuffled, runIsolated } from '../src/lib/build/pglite';
+import { withCheck } from '../src/lib/check-sql';
 
 const PROBLEMS_DIR = path.resolve(process.cwd(), 'src/content/problems');
 
@@ -90,13 +91,15 @@ async function main() {
 
   // 2〜4. 模範解答・ORDER BY・誤答
   for (const { file, data } of loaded) {
-    if (data.ordered && !/\border\s+by\b/i.test(data.answers.postgres)) {
-      fail(file, 'ordered: true ですが模範解答に ORDER BY がありません');
+    // check がある問題は、check の SELECT の結果で採点する
+    const modelSql = withCheck(data.answers.postgres, data.check);
+    if (data.ordered && !/\border\s+by\b/i.test(data.check ?? data.answers.postgres)) {
+      fail(file, data.check ? 'ordered: true ですが check に ORDER BY がありません' : 'ordered: true ですが模範解答に ORDER BY がありません');
     }
     // 模範解答が全テストケースでエラーなく 1 行以上返す
     const expectedByCase = new Map<TestCaseId, ResultSet>();
     for (const testCase of TEST_CASES) {
-      const answer = await runAnswer(data.dataset, data.answers.postgres, testCase);
+      const answer = await runAnswer(data.dataset, modelSql, testCase);
       if (!answer.ok) {
         fail(file, `模範解答がエラーになりました（${testCase}）: ${answer.error.message}`);
       } else if (!answer.result || answer.result.rows.length < 1) {
@@ -116,7 +119,7 @@ async function main() {
     if (data.ordered) {
       for (const testCase of TEST_CASES) {
         for (const variant of ['reverse', 'random'] as const) {
-          const out = await runAnswerShuffled(data.dataset, data.answers.postgres, testCase, variant);
+          const out = await runAnswerShuffled(data.dataset, modelSql, testCase, variant);
           if (!out.ok || !out.result) continue; // 通常実行で検証済み
           const same = judge(expectedByCase.get(testCase)!, out.result, true);
           if (!same.ok) {
@@ -134,7 +137,7 @@ async function main() {
     for (const [i, w] of (data.wrongAnswers ?? []).entries()) {
       let failsSomewhere = false;
       for (const testCase of TEST_CASES) {
-        const out = await runIsolated(data.dataset, w.sql, testCase);
+        const out = await runIsolated(data.dataset, withCheck(w.sql, data.check), testCase);
         if (!out.ok || !out.result || !judge(expectedByCase.get(testCase)!, out.result, data.ordered).ok) {
           failsSomewhere = true;
           break;

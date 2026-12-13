@@ -250,3 +250,7 @@ analytics / pitfalls と saas データセットは MVP 後。
 
 - 「次の問題」は上の順番でコースをまたいで進む。
 - 作る順番: つまずきポイント → データ品質チェック → 行動ログ（データセット追加）→ テーブルの中身で採点する仕組み → データモデリング → ETL。
+
+### 13.1 テーブルの中身で採点する（`check`）
+
+テーブルを作る・更新する問題（データモデリング、ETL）は、frontmatter の `check` に確認用の SELECT を書く。採点では「解答の SQL → 続けて check」を 1 回で実行し、check の結果を期待結果と比べる（`src/lib/check-sql.ts`）。模範解答・誤答・利用者の SQL のすべてに同じ check が付き、「実行」でも check の結果が表示される。check は列名を明示し、`ordered: true` と ORDER BY で順序を一意に決める。問題ページには check の SQL を表示する。
