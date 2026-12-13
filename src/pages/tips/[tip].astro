@@ -7,6 +7,7 @@ import { DIFFICULTY_LABEL } from '../../data/courses';
 import { TIPS, TIP_BY_SLUG } from '../../data/tips';
 import { getTipProblems } from '../../lib/problems';
 import { renderMarkdown } from '../../lib/build/markdown';
+import type { DatasetName } from '../../lib/problem-schema';
 import { runTipExample } from '../../lib/build/tip-examples';
 
 export function getStaticPaths() {
@@ -39,7 +40,7 @@ const sections = await Promise.all(
 );
 const others = TIPS.filter((t) => t.slug !== tip.slug);
 const display = (v: unknown) => (v === null ? 'NULL' : String(v));
-const DATASET_TABLES = { ec: 'EC サイト', company: '社員・部署' } as const;
+const DATASET_TABLES: Record<DatasetName, string> = { ec: 'EC サイト', company: '社員・部署', staging: '取り込みデータ' };
 ---
 
 <Base fullTitle={`${tip.title} - sqler`} description={tip.description} ogType="article">

@@ -8,6 +8,10 @@ import companySchema from '../../datasets/company/schema.sql?raw';
 import companySeed from '../../datasets/company/seed.sql?raw';
 import companyHidden1 from '../../datasets/company/seed.hidden1.sql?raw';
 import companyHidden2 from '../../datasets/company/seed.hidden2.sql?raw';
+import stagingSchema from '../../datasets/staging/schema.sql?raw';
+import stagingSeed from '../../datasets/staging/seed.sql?raw';
+import stagingHidden1 from '../../datasets/staging/seed.hidden1.sql?raw';
+import stagingHidden2 from '../../datasets/staging/seed.hidden2.sql?raw';
 
 /** ブラウザ（Worker）用。Vite の ?raw でバンドルに取り込む。Node 側は lib/build/datasets.ts。 */
 export const DATASET_SQL: Record<DatasetName, { schema: string; seeds: Record<TestCaseId, string> }> = {
@@ -15,5 +19,9 @@ export const DATASET_SQL: Record<DatasetName, { schema: string; seeds: Record<Te
   company: {
     schema: companySchema,
     seeds: { sample: companySeed, hidden1: companyHidden1, hidden2: companyHidden2 },
+  },
+  staging: {
+    schema: stagingSchema,
+    seeds: { sample: stagingSeed, hidden1: stagingHidden1, hidden2: stagingHidden2 },
   },
 };
