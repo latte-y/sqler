@@ -116,4 +116,4 @@ export const COURSE_BY_ID: Record<CourseId, Course> = Object.fromEntries(
 
 export { DIFFICULTY_LABEL } from './difficulty';
 
-export const DATASET_LABEL = { ec: 'ECサイト', company: '社員・部署', staging: '取り込みデータ', events: '行動ログ' } as const;
+export const DATASET_LABEL = { ec: 'ECサイト', company: '社員・部署', staging: '取り込みデータ', events: '行動ログ', warehouse: 'DWH' } as const;

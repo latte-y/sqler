@@ -40,7 +40,7 @@ const sections = await Promise.all(
 );
 const others = TIPS.filter((t) => t.slug !== tip.slug);
 const display = (v: unknown) => (v === null ? 'NULL' : String(v));
-const DATASET_TABLES: Record<DatasetName, string> = { ec: 'EC サイト', company: '社員・部署', staging: '取り込みデータ', events: '行動ログ' };
+const DATASET_TABLES: Record<DatasetName, string> = { ec: 'EC サイト', company: '社員・部署', staging: '取り込みデータ', events: '行動ログ', warehouse: 'DWH' };
 ---
 
 <Base fullTitle={`${tip.title} - sqler`} description={tip.description} ogType="article">

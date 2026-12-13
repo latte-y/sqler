@@ -16,6 +16,10 @@ import eventsSchema from '../../datasets/events/schema.sql?raw';
 import eventsSeed from '../../datasets/events/seed.sql?raw';
 import eventsHidden1 from '../../datasets/events/seed.hidden1.sql?raw';
 import eventsHidden2 from '../../datasets/events/seed.hidden2.sql?raw';
+import warehouseSchema from '../../datasets/warehouse/schema.sql?raw';
+import warehouseSeed from '../../datasets/warehouse/seed.sql?raw';
+import warehouseHidden1 from '../../datasets/warehouse/seed.hidden1.sql?raw';
+import warehouseHidden2 from '../../datasets/warehouse/seed.hidden2.sql?raw';
 
 /** ブラウザ（Worker）用。Vite の ?raw でバンドルに取り込む。Node 側は lib/build/datasets.ts。 */
 export const DATASET_SQL: Record<DatasetName, { schema: string; seeds: Record<TestCaseId, string> }> = {
@@ -31,5 +35,9 @@ export const DATASET_SQL: Record<DatasetName, { schema: string; seeds: Record<Te
   events: {
     schema: eventsSchema,
     seeds: { sample: eventsSeed, hidden1: eventsHidden1, hidden2: eventsHidden2 },
+  },
+  warehouse: {
+    schema: warehouseSchema,
+    seeds: { sample: warehouseSeed, hidden1: warehouseHidden1, hidden2: warehouseHidden2 },
   },
 };
