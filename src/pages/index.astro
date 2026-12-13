@@ -73,12 +73,12 @@ const firstProblem = first
     </div>
 
     <!-- エディタ風の見本: 左に SQL、下に結果 -->
-    <div class="panel overflow-hidden shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]" aria-hidden="true">
+    <div class="panel overflow-hidden shadow-[0_24px_60px_-20px_var(--color-shadow)]" aria-hidden="true">
       <div class="flex items-center justify-between border-b border-ink-600 px-3.5 py-2">
         <span class="mono flex items-center gap-1.5 text-xs text-fg"><span class="inline-block h-2 w-2 rounded-full bg-accent"></span>query.sql</span>
         <span class="mono text-xs text-dim">PostgreSQL</span>
       </div>
-      <pre class="mono overflow-x-auto bg-ink-900 py-3 text-[13px] leading-[1.7]"><code><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">1</span><span><span class="text-syn-keyword">SELECT</span> c.name,</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">2</span><span>       <span class="text-syn-function">SUM</span>(oi.quantity * p.price) <span class="text-syn-keyword">AS</span> sales</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">3</span><span><span class="text-syn-keyword">FROM</span> order_items oi</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">4</span><span><span class="text-syn-keyword">JOIN</span> products p <span class="text-syn-keyword">ON</span> p.id = oi.product_id</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">5</span><span><span class="text-syn-keyword">JOIN</span> categories c <span class="text-syn-keyword">ON</span> c.id = p.category_id</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">6</span><span><span class="text-syn-keyword">GROUP BY</span> c.name</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">7</span><span><span class="text-syn-keyword">ORDER BY</span> sales <span class="text-syn-keyword">DESC</span>;<span class="caret ml-px inline-block h-[1.05em] w-[7px] translate-y-0.5 bg-accent"></span></span></span></code></pre>
+      <pre class="mono overflow-x-auto bg-editor py-3 text-[13px] leading-[1.7]"><code><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">1</span><span><span class="text-syn-keyword">SELECT</span> c.name,</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">2</span><span>       <span class="text-syn-function">SUM</span>(oi.quantity * p.price) <span class="text-syn-keyword">AS</span> sales</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">3</span><span><span class="text-syn-keyword">FROM</span> order_items oi</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">4</span><span><span class="text-syn-keyword">JOIN</span> products p <span class="text-syn-keyword">ON</span> p.id = oi.product_id</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">5</span><span><span class="text-syn-keyword">JOIN</span> categories c <span class="text-syn-keyword">ON</span> c.id = p.category_id</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">6</span><span><span class="text-syn-keyword">GROUP BY</span> c.name</span></span><span class="flex"><span class="w-10 shrink-0 pr-3 text-right text-syn-linenum">7</span><span><span class="text-syn-keyword">ORDER BY</span> sales <span class="text-syn-keyword">DESC</span>;<span class="caret ml-px inline-block h-[1.05em] w-[7px] translate-y-0.5 bg-accent"></span></span></span></code></pre>
       <div class="border-t border-ink-600 p-3.5">
         <div class="mb-2 flex items-center justify-between">
           <span class="mono text-xs text-mute">実行結果</span>
@@ -111,9 +111,11 @@ const firstProblem = first
             {count > 0 ? (
               <a
                 href={`/courses/${course.id}/`}
-                class="group block h-full rounded-lg border border-ink-600 bg-ink-800 p-4 text-fg no-underline transition hover:border-accent/60 hover:bg-ink-700"
+                style={`--course: var(--color-course-${course.id})`}
+                class="card group relative block h-full overflow-hidden rounded-lg border border-ink-600 bg-ink-800 p-4 pt-5 text-fg no-underline transition hover:-translate-y-0.5 hover:border-(--course)/60 motion-reduce:hover:translate-y-0"
               >
-                <h3 class="text-lg font-bold text-fg-strong group-hover:text-accent-strong">{course.title}</h3>
+                <span class="absolute inset-x-0 top-0 h-1 bg-(--course)" aria-hidden="true"></span>
+                <h3 class="text-lg font-bold text-fg-strong group-hover:text-(--course)">{course.title}</h3>
                 <p class="mt-1 text-sm text-mute">{course.description}</p>
                 <p class="mono mt-3 text-xs">
                   <span class="text-fg">{count} 問</span>
@@ -143,7 +145,7 @@ const firstProblem = first
 
   <section aria-labelledby="faq-heading" class="mt-14">
     <h2 id="faq-heading" class="mb-4 text-lg font-bold text-fg-strong">よくある質問</h2>
-    <div class="divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-800">
+    <div class="card divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-800">
       {
         FAQ.map((f) => (
           <details class="group px-4 py-3">

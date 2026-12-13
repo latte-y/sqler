@@ -38,7 +38,7 @@ export default function CourseProblemList({ items }: { items: CourseProblemItem[
           <div className="bg-warn transition-[width] duration-500" style={{ width: `${pct(counts.attempted)}%` }} />
         </div>
       </div>
-      <ol className="divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-800">
+      <ol className="card divide-y divide-ink-600 overflow-hidden rounded-lg border border-ink-600 bg-ink-800">
         {items.map((p) => (
           <li key={p.slug}>
             <a

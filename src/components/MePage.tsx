@@ -12,7 +12,7 @@ export interface MeCourse {
   slugs: string[];
 }
 
-const HEAT = ['bg-ink-700 border-ink-600', 'bg-[#14452c] border-[#1a5a3a]', 'bg-[#1f7a4d] border-[#27965f]', 'bg-[#2fae6f] border-[#3fc582]', 'bg-ok border-ok'];
+const HEAT = ['bg-ink-700 border-ink-600', 'bg-heat-1 border-heat-1-border', 'bg-heat-2 border-heat-2-border', 'bg-heat-3 border-heat-3-border', 'bg-ok border-ok'];
 
 function Heatmap({ days }: { days: Record<string, number> }) {
   const today = new Date();

@@ -34,8 +34,12 @@ const gaId = import.meta.env.PUBLIC_GA_ID?.trim();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#181818" />
+    <script is:inline>
+      // ライト・ダークを描画前に決める（保存した選択 → OS の設定の順）。切り替えボタンはヘッダーにある
+      try{var t=localStorage.getItem('sqler:v1:theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;if(t==='light')document.querySelector('meta[name="theme-color"]').content='#ffffff'}catch(e){document.documentElement.dataset.theme='dark'}
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -102,6 +106,45 @@ const gaId = import.meta.env.PUBLIC_GA_ID?.trim();
               Tips
             </a>
           </nav>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="-mx-1 rounded p-1 text-mute hover:bg-ink-700 hover:text-fg-strong"
+            aria-label="ライトモードにする"
+          >
+            <!-- ダークのときは太陽（ライトにする）、ライトのときは月（ダークにする） -->
+            <svg class="block h-[18px] w-[18px] in-data-[theme=light]:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <svg class="hidden h-[18px] w-[18px] in-data-[theme=light]:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <script is:inline>
+            (function () {
+              var root = document.documentElement;
+              var button = document.getElementById('theme-toggle');
+              var meta = document.querySelector('meta[name="theme-color"]');
+              function apply(t) {
+                root.dataset.theme = t;
+                if (meta) meta.content = t === 'light' ? '#ffffff' : '#181818';
+                button.setAttribute('aria-label', t === 'light' ? 'ダークモードにする' : 'ライトモードにする');
+                button.title = button.getAttribute('aria-label');
+              }
+              apply(root.dataset.theme === 'light' ? 'light' : 'dark');
+              button.addEventListener('click', function () {
+                var t = root.dataset.theme === 'light' ? 'dark' : 'light';
+                apply(t);
+                try { localStorage.setItem('sqler:v1:theme', t); } catch (e) {}
+              });
+              // 自分で選んでいない間は、OS の設定の変更に合わせる
+              matchMedia('(prefers-color-scheme: light)').addEventListener('change', function (e) {
+                try { if (localStorage.getItem('sqler:v1:theme')) return; } catch (err) {}
+                apply(e.matches ? 'light' : 'dark');
+              });
+            })();
+          </script>
           <HeaderStatus client:load difficulties={difficulties} />
         </div>
       </div>

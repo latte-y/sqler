@@ -54,7 +54,7 @@ const DATASET_TABLES = { ec: 'EC サイト', company: '社員・部署' } as con
     <h1 class="text-2xl leading-snug font-bold text-fg-strong sm:text-3xl">{tip.title}</h1>
     <div class="prose mt-4 max-w-none" set:html={introHtml} />
 
-    <nav aria-labelledby="toc-heading" class="mt-6 rounded-lg border border-ink-600 bg-ink-800 p-4 text-sm">
+    <nav aria-labelledby="toc-heading" class="card mt-6 rounded-lg border border-ink-600 bg-ink-800 p-4 text-sm">
       <h2 id="toc-heading" class="font-bold text-fg-strong">このページの内容</h2>
       <ol class="mt-2 list-decimal space-y-1 pl-5">
         {sections.map((s) => <li><a href={`#${s.id}`} class="text-fg hover:text-accent-strong">{s.heading}</a></li>)}
@@ -71,7 +71,7 @@ const DATASET_TABLES = { ec: 'EC サイト', company: '社員・部署' } as con
           </h2>
           <div class="prose mt-4 max-w-none" set:html={s.bodyHtml} />
           {s.examples.map((ex) => (
-            <figure class="mt-5 overflow-hidden rounded-lg border border-ink-600 bg-ink-800">
+            <figure class="card mt-5 overflow-hidden rounded-lg border border-ink-600 bg-ink-800">
               <figcaption class="flex flex-wrap items-center gap-2 border-b border-ink-600 px-3.5 py-2 text-sm">
                 {ex.label === 'ng' && <span class="chip chip-hard">NG</span>}
                 {ex.label === 'ok' && <span class="chip chip-easy">OK</span>}
@@ -79,7 +79,7 @@ const DATASET_TABLES = { ec: 'EC サイト', company: '社員・部署' } as con
                 <span class="mono ml-auto text-xs text-dim">データ: {DATASET_TABLES[ex.dataset ?? 'ec']}</span>
               </figcaption>
               <div class="text-sm leading-relaxed [&_pre]:px-3.5 [&_pre]:py-3">
-                <Code code={ex.sql} lang="sql" theme="dark-plus" wrap />
+                <Code code={ex.sql} lang="sql" themes={{ light: 'github-light', dark: 'dark-plus' }} defaultColor="dark" wrap />
               </div>
               <div class="border-t border-ink-600 p-3.5">
                 <p class="mono mb-2 text-xs text-mute">実行結果</p>
@@ -129,7 +129,7 @@ const DATASET_TABLES = { ec: 'EC サイト', company: '社員・部署' } as con
       ))
     }
 
-    <section aria-labelledby="summary" class="mt-12 rounded-lg border border-accent/40 bg-ink-800 p-5">
+    <section aria-labelledby="summary" class="card mt-12 rounded-lg border border-accent/40 bg-ink-800 p-5">
       <h2 id="summary" class="scroll-mt-20 text-lg font-bold text-fg-strong">まとめ</h2>
       <ul class="mt-3 list-disc space-y-2 pl-5 leading-7 text-fg">
         {tip.summary.map((s) => <li>{s}</li>)}

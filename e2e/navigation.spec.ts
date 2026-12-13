@@ -132,3 +132,20 @@ test('狭い画面ではドロワーを開いて Esc で閉じられる', async 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(button).toBeFocused();
 });
+
+test('ライト・ダークは OS の設定に従い、切り替えると選択が保存される', async ({ page }) => {
+  const root = page.locator('html');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'ライトモードにする' }).click();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByRole('button', { name: 'ダークモードにする' })).toBeVisible();
+  // OS がダークでも、選んだライトが次のページでも使われる
+  await page.goto('/tips/');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.evaluate(() => localStorage.removeItem('sqler:v1:theme'));
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+});

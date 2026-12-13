@@ -32,7 +32,10 @@ const empty = items.length === 0;
     <span aria-hidden="true"> / </span>
     <span>{course.title}</span>
   </nav>
-  <h1 class="text-2xl font-bold text-fg-strong sm:text-3xl">{course.title}コース</h1>
+  <h1 class="flex items-center gap-3 text-2xl font-bold text-fg-strong sm:text-3xl">
+    <span class="h-7 w-1.5 shrink-0 rounded-full" style={`background: var(--color-course-${course.id})`} aria-hidden="true"></span>
+    {course.title}コース
+  </h1>
   <p class="mt-2 max-w-3xl text-mute">{course.intro}</p>
 
   <div class="mt-6">
