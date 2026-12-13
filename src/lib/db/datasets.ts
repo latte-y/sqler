@@ -12,6 +12,10 @@ import stagingSchema from '../../datasets/staging/schema.sql?raw';
 import stagingSeed from '../../datasets/staging/seed.sql?raw';
 import stagingHidden1 from '../../datasets/staging/seed.hidden1.sql?raw';
 import stagingHidden2 from '../../datasets/staging/seed.hidden2.sql?raw';
+import eventsSchema from '../../datasets/events/schema.sql?raw';
+import eventsSeed from '../../datasets/events/seed.sql?raw';
+import eventsHidden1 from '../../datasets/events/seed.hidden1.sql?raw';
+import eventsHidden2 from '../../datasets/events/seed.hidden2.sql?raw';
 
 /** ブラウザ（Worker）用。Vite の ?raw でバンドルに取り込む。Node 側は lib/build/datasets.ts。 */
 export const DATASET_SQL: Record<DatasetName, { schema: string; seeds: Record<TestCaseId, string> }> = {
@@ -23,5 +27,9 @@ export const DATASET_SQL: Record<DatasetName, { schema: string; seeds: Record<Te
   staging: {
     schema: stagingSchema,
     seeds: { sample: stagingSeed, hidden1: stagingHidden1, hidden2: stagingHidden2 },
+  },
+  events: {
+    schema: eventsSchema,
+    seeds: { sample: eventsSeed, hidden1: eventsHidden1, hidden2: eventsHidden2 },
   },
 };

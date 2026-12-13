@@ -13,7 +13,7 @@ export const COURSE_IDS = [
   'exam',
 ] as const;
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
-export const DATASET_NAMES = ['ec', 'company', 'staging'] as const;
+export const DATASET_NAMES = ['ec', 'company', 'staging', 'events'] as const;
 
 export { TEST_CASES, type TestCaseId } from './test-cases';
 
