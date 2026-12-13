@@ -65,11 +65,14 @@ const editorSchema = Object.fromEntries(tables.map((t) => [t.name, t.columns.map
 
 const description = `${data.title}。${course.title}コースの${DIFFICULTY_LABEL[data.difficulty]}レベルの SQL 練習問題。ブラウザ上で SQL を実行して正誤を判定でき、解説付きです。`;
 const chipClass = { easy: 'chip-easy', medium: 'chip-medium', hard: 'chip-hard' }[data.difficulty];
+// タイトル用の主題（英字で終わるタグは「の」との間に空白を入れる。例: NOT IN の）
+const topicTag = data.tags[0].replace(/\s*SQL$/, '');
+const topicLabel = /[A-Za-z0-9)]$/.test(topicTag) ? `${topicTag} ` : topicTag;
 ---
 
 <Base
   title={data.title}
-  fullTitle={`${data.title}｜${data.tags[0].replace(/\s*SQL$/, "")}の SQL 練習問題 - sqler`}
+  fullTitle={`${data.title}｜${topicLabel}の SQL 練習問題 - sqler`}
   description={description}
   ogType="article"
   ide
