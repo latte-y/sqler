@@ -82,13 +82,11 @@
   --color-heat-3: #2fae6f;
   --color-heat-3-border: #3fc582;
 
-  /* コースごとの色（一覧のカードとコースページの見出しで、どのコースかを見分ける） */
-  --color-course-basics: #6ea8ff;
-  --color-course-join: #3fc8a8;
-  --color-course-window: #b794ff;
-  --color-course-analytics: #ff9a5c;
-  --color-course-pitfalls: #ff7eb6;
-  --color-course-exam: #a3d95b;
+  /* 部ごとの色（コース一覧のカードとコースページの見出しで、どの部のコースかを見分ける） */
+  --color-part-1: #6ea8ff;
+  --color-part-2: #ff9a5c;
+  --color-part-3: #3fc8a8;
+  --color-part-0: #a3d95b;
 
   --breakpoint-xl: 80rem;
 }
@@ -162,12 +160,10 @@ html[data-theme='light'] {
   --color-heat-3: #6f7ce6;
   --color-heat-3-border: #5d6be0;
 
-  --color-course-basics: #2563eb;
-  --color-course-join: #0b7a65;
-  --color-course-window: #7c3aed;
-  --color-course-analytics: #c2410c;
-  --color-course-pitfalls: #be185d;
-  --color-course-exam: #4d7c0f;
+  --color-part-1: #2563eb;
+  --color-part-2: #c2410c;
+  --color-part-3: #0b7a65;
+  --color-part-0: #4d7c0f;
 }
 
 /* ライトでは、パネルとカードを影で浮かせる（ダークは面の明度差で見せているので影は付けない） */

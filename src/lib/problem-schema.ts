@@ -1,6 +1,17 @@
 import { z } from 'zod';
 
-export const COURSE_IDS = ['basics', 'join', 'window', 'analytics', 'pitfalls', 'exam'] as const;
+export const COURSE_IDS = [
+  'basics',
+  'join',
+  'window',
+  'pitfalls',
+  'analytics',
+  'logs',
+  'quality',
+  'modeling',
+  'etl',
+  'exam',
+] as const;
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export const DATASET_NAMES = ['ec', 'company'] as const;
 

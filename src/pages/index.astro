@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import AffiliateSlot from '../components/AffiliateSlot.astro';
 import HomeProgress from '../components/HomeProgress';
 import CourseProgress from '../components/CourseProgress';
-import { COURSES, DIFFICULTY_LABEL } from '../data/courses';
+import { COURSES, DIFFICULTY_LABEL, PARTS } from '../data/courses';
 import { getAllProblems, getOrderedProblems } from '../lib/problems';
 
 const problems = await getAllProblems();
@@ -104,18 +104,26 @@ const firstProblem = first
       <h2 id="courses-heading" class="text-lg font-bold text-fg-strong">コース一覧</h2>
       <a href="/tips/" class="text-sm text-accent">SQL の書き方 Tips →</a>
     </div>
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      PARTS.map((part) => (
+        <section aria-labelledby={`part-${part.id}`} class="mt-8 first-of-type:mt-0">
+          <h3 id={`part-${part.id}`} class="flex items-baseline gap-3">
+            <span class="mono text-xs font-medium" style={`color: var(--color-part-${part.id})`}>{part.label}</span>
+            <span class="text-base font-bold text-fg-strong">{part.title}</span>
+          </h3>
+          <p class="mt-1 text-sm text-mute">{part.description}</p>
+    <ul class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
-        courses.map(({ course, count, byDifficulty, slugs }) => (
+        courses.filter(({ course }) => course.part === part.id).map(({ course, count, byDifficulty, slugs }) => (
           <li>
             {count > 0 ? (
               <a
                 href={`/courses/${course.id}/`}
-                style={`--course: var(--color-course-${course.id})`}
+                style={`--course: var(--color-part-${course.part})`}
                 class="card group relative block h-full overflow-hidden rounded-lg border border-ink-600 bg-ink-800 p-4 pt-5 text-fg no-underline transition hover:-translate-y-0.5 hover:border-(--course)/60 motion-reduce:hover:translate-y-0"
               >
                 <span class="absolute inset-x-0 top-0 h-1 bg-(--course)" aria-hidden="true"></span>
-                <h3 class="text-lg font-bold text-fg-strong group-hover:text-(--course)">{course.title}</h3>
+                <h4 class="text-lg font-bold text-fg-strong group-hover:text-(--course)">{course.title}</h4>
                 <p class="mt-1 text-sm text-mute">{course.description}</p>
                 <p class="mono mt-3 text-xs">
                   <span class="text-fg">{count} 問</span>
@@ -130,10 +138,10 @@ const firstProblem = first
               </a>
             ) : (
               <div class="h-full rounded-lg border border-dashed border-ink-500 bg-ink-900 p-4">
-                <h3 class="text-lg font-bold text-dim">
+                <h4 class="text-lg font-bold text-dim">
                   {course.title}
                   <span class="chip chip-tag ml-2 align-middle">準備中</span>
-                </h3>
+                </h4>
                 <p class="mt-1 text-sm text-dim">{course.description}</p>
               </div>
             )}
@@ -141,6 +149,9 @@ const firstProblem = first
         ))
       }
     </ul>
+        </section>
+      ))
+    }
   </section>
 
   <section aria-labelledby="faq-heading" class="mt-14">
