@@ -20,7 +20,8 @@ test.describe('問題ナビ（PC 幅）', () => {
   test('不正解・正解でナビの状態と件数がリロードなしに更新され、次の問題へ進める', async ({ page }) => {
     await page.goto(LAST_BASICS);
     const nav = page.getByRole('complementary', { name: '問題一覧' });
-    await expect(nav.getByText('全 40 問', { exact: false })).toBeVisible();
+    // 問題数は増えていくので、件数の表示があることだけを確かめる
+    await expect(nav.getByText(/全 \d+ 問/)).toBeVisible();
     const current = nav.locator('a[aria-current="page"]');
     await expect(current).toHaveCount(1);
     await expect(current).toContainText('未着手');

@@ -40,8 +40,8 @@ export const COURSES: Course[] = [
     id: 'analytics',
     seoTitle: 'データ分析の SQL 練習問題',
     title: 'データ分析',
-    description: '売上の月次推移やリテンションなど、実務のデータ分析に近い問題のコース。',
-    intro: '月次売上、継続率、ファネルなど、実務のデータ分析で使う集計クエリを練習します。',
+    description: '月次売上・リピート率・ABC 分析など、実務のデータ分析に近い問題のコース。',
+    intro: '月次売上、新規とリピート、ABC 分析、RFM など、EC サイトのデータ分析でよく使う集計クエリを練習します。',
   },
   {
     id: 'pitfalls',
