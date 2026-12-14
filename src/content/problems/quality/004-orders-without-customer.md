@@ -12,7 +12,7 @@ statement: |
   - 対象は、`customer_id` が NULL ではなく、かつ `stg_customers.customer_id` に同じ値がない注文
   - `customer_id` が NULL の注文は別の不良なので、この問題では含めない
   - 出力する列は `order_id`、`customer_id`、`order_date` の 3 列（この順）
-  - 並び順は `order_id` の昇順
+  - 並び順は `order_id` の昇順、同じ場合は `customer_id`、`order_date` の昇順（`order_id` が重複している行があるため）
 answers:
   postgres: |
     SELECT o.order_id, o.customer_id, o.order_date
@@ -23,7 +23,7 @@ answers:
         FROM stg_customers AS c
         WHERE c.customer_id = o.customer_id
       )
-    ORDER BY o.order_id
+    ORDER BY o.order_id, o.customer_id, o.order_date
 wrongAnswers:
   - sql: |
       SELECT order_id, customer_id, order_date
@@ -60,7 +60,7 @@ WHERE o.customer_id IS NOT NULL
     FROM stg_customers AS c
     WHERE c.customer_id = o.customer_id
   )
-ORDER BY o.order_id
+ORDER BY o.order_id, o.customer_id, o.order_date
 ```
 
 - 外側の注文 `o` ごとに、同じ `customer_id` の顧客 `c` がいるかを確かめ、1 人もいなければ残します。

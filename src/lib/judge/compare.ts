@@ -12,7 +12,7 @@ function rowsEqual(a: NormalizedValue[], b: NormalizedValue[]): boolean {
 }
 
 /**
- * 期待結果と実行結果を比較する。列名は比較しない。
+ * 期待結果と実行結果を比較する。列の数 → 列名（完全一致） → 行の順に確かめる。
  * ordered が false のときは、両方の行を正規化値でソートしてから比較する。
  * 副作用なし。ブラウザと Node の両方で動く。
  */
@@ -23,6 +23,17 @@ export function judge(expected: ResultSet, actual: ResultSet, ordered: boolean):
       reason: 'column-count',
       expected: expected.fields.length,
       actual: actual.fields.length,
+    };
+  }
+
+  const nameIndex = expected.fields.findIndex((f, i) => f.name !== actual.fields[i].name);
+  if (nameIndex >= 0) {
+    return {
+      ok: false,
+      reason: 'column-name',
+      columnIndex: nameIndex,
+      expected: expected.fields[nameIndex].name,
+      actual: actual.fields[nameIndex].name,
     };
   }
 

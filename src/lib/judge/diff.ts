@@ -41,7 +41,7 @@ function unmatchedRows(expected: NormalizedValue[][], actual: NormalizedValue[][
 /** 不正解のときに、期待結果とあなたの結果のどこが違うかを求める。純粋関数。 */
 export function computeDiff(expected: ResultSet, actual: ResultSet, verdict: JudgeResult): DiffView {
   const view: DiffView = { expected: none(), actual: none() };
-  if (verdict.ok || verdict.reason === 'column-count') return view;
+  if (verdict.ok || verdict.reason === 'column-count' || verdict.reason === 'column-name') return view;
   if (verdict.reason === 'row-mismatch') {
     view.expected.rows.add(verdict.rowIndex);
     view.actual.rows.add(verdict.rowIndex);

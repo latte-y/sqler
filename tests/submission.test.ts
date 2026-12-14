@@ -22,6 +22,7 @@ const expected: Record<TestCaseId, ResultSet> = {
   sample: rs(1, 2),
   hidden1: rs(3),
   hidden2: rs(4, 5, 6),
+  hidden3: rs(7),
 };
 const ok = (testCase: TestCaseId): CaseRun => ({
   testCase,
@@ -31,20 +32,20 @@ const run = (testCase: TestCaseId, execution: CaseExecution): CaseRun => ({ test
 
 describe('evaluateSubmission', () => {
   it('全ケース一致なら accepted', () => {
-    const r = evaluateSubmission([ok('sample'), ok('hidden1'), ok('hidden2')], expected, true);
-    expect(r).toMatchObject({ total: 3, passed: 3, accepted: true, firstFailure: null });
-    expect(r.cases.map((c) => c.status)).toEqual(['pass', 'pass', 'pass']);
+    const r = evaluateSubmission([ok('sample'), ok('hidden1'), ok('hidden2'), ok('hidden3')], expected, true);
+    expect(r).toMatchObject({ total: 4, passed: 4, accepted: true, firstFailure: null });
+    expect(r.cases.map((c) => c.status)).toEqual(['pass', 'pass', 'pass', 'pass']);
   });
 
   it('サンプルだけ通る（隠しケースで落ちる）と最初の失敗は隠しケース', () => {
     const r = evaluateSubmission(
-      [ok('sample'), run('hidden1', { kind: 'result', result: rs(3, 99) }), ok('hidden2')],
+      [ok('sample'), run('hidden1', { kind: 'result', result: rs(3, 99) }), ok('hidden2'), ok('hidden3')],
       expected,
       true,
     );
-    expect(r.passed).toBe(2);
+    expect(r.passed).toBe(3);
     expect(r.accepted).toBe(false);
-    expect(r.cases.map((c) => c.status)).toEqual(['pass', 'fail', 'pass']);
+    expect(r.cases.map((c) => c.status)).toEqual(['pass', 'fail', 'pass', 'pass']);
     expect(r.firstFailure).toMatchObject({ testCase: 'hidden1', index: 1 });
     const f = r.firstFailure!.failure;
     expect(f.kind).toBe('wrong');
@@ -60,17 +61,18 @@ describe('evaluateSubmission', () => {
       run('sample', { kind: 'result', result: rs(2, 1) }),
       ok('hidden1'),
       run('hidden2', { kind: 'result', result: rs(6, 5, 4) }),
+      ok('hidden3'),
     ];
     expect(evaluateSubmission(runs, expected, false).accepted).toBe(true);
     const ordered = evaluateSubmission(runs, expected, true);
-    expect(ordered.passed).toBe(1);
+    expect(ordered.passed).toBe(2);
     expect(ordered.firstFailure?.testCase).toBe('sample');
   });
 
   it('エラーで止まった場合、残りは skipped で、最初の失敗はそのエラー', () => {
     const r = evaluateSubmission([run('sample', { kind: 'error', message: 'syntax error', position: 3 })], expected, true);
     expect(r.passed).toBe(0);
-    expect(r.cases.map((c) => c.status)).toEqual(['fail', 'skipped', 'skipped']);
+    expect(r.cases.map((c) => c.status)).toEqual(['fail', 'skipped', 'skipped', 'skipped']);
     expect(r.firstFailure).toEqual({
       testCase: 'sample',
       index: 0,
@@ -78,12 +80,12 @@ describe('evaluateSubmission', () => {
     });
   });
 
-  it('サンプルが通ってから隠しケースでタイムアウトすると 1 / 3 通過', () => {
+  it('サンプルが通ってから隠しケースでタイムアウトすると 1 / 4 通過', () => {
     const r = evaluateSubmission([ok('sample'), run('hidden1', { kind: 'timeout' })], expected, true);
     expect(r.passed).toBe(1);
-    expect(r.cases.map((c) => c.status)).toEqual(['pass', 'fail', 'skipped']);
+    expect(r.cases.map((c) => c.status)).toEqual(['pass', 'fail', 'skipped', 'skipped']);
     expect(r.firstFailure?.failure).toEqual({ kind: 'timeout' });
-    expect(describeSubmissionSummary(r)).toBe('テストケース 1 / 3 通過');
+    expect(describeSubmissionSummary(r)).toBe('テストケース 1 / 4 通過');
   });
 
   it('結果セットなし・実行環境の異常も不正解', () => {
@@ -95,20 +97,20 @@ describe('evaluateSubmission', () => {
     ).toEqual({ kind: 'fatal', message: 'boom' });
   });
 
-  it('実行していないケースだけなら 0 / 3 で失敗なし（accepted でもない）', () => {
+  it('実行していないケースだけなら 0 / 4 で失敗なし（accepted でもない）', () => {
     const r = evaluateSubmission([], expected, true);
     expect(r).toMatchObject({ passed: 0, accepted: false, firstFailure: null });
   });
 });
 
 describe('runAllCases', () => {
-  it('全ケースを sample → hidden1 → hidden2 の順に実行する', async () => {
+  it('全ケースを sample → hidden1 → hidden2 → hidden3 の順に実行する', async () => {
     const seen: TestCaseId[] = [];
     const runs = await runAllCases(async (tc) => {
       seen.push(tc);
       return { kind: 'result', result: expected[tc] };
     });
-    expect(seen).toEqual(['sample', 'hidden1', 'hidden2']);
+    expect(seen).toEqual(['sample', 'hidden1', 'hidden2', 'hidden3']);
     expect(runs.map((r) => r.testCase)).toEqual(seen);
   });
 
@@ -118,7 +120,7 @@ describe('runAllCases', () => {
       seen.push(tc);
       return { kind: 'result', result: rs(0) };
     });
-    expect(wrong).toHaveLength(3);
+    expect(wrong).toHaveLength(4);
 
     const stopped: TestCaseId[] = [];
     const runs = await runAllCases(async (tc) => {

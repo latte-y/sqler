@@ -11,6 +11,7 @@ statement: |
 
   - 出力する列は `user_id`、`last_ordered_at`（最終購入日）、`order_count`（購入回数）、`total_amount`（購入金額）の 4 列（この順）
   - 購入のない会員（注文がない、またはキャンセルのみ）は出力しない
+  - 注文明細が 1 件もない注文は対象外（`order_count` にも数えない）
   - 並び順は `total_amount` の降順、同じ場合は `user_id` の昇順
 answers:
   postgres: |

@@ -12,7 +12,7 @@ statement: |
   - 出力する列は、次の順の 5 列
     1. `item_count`（明細の件数）
     2. `total_quantity`（購入数量 `quantity` の合計）
-    3. `avg_unit_price`（単価 `unit_price` の平均。小数第 1 位に四捨五入、`ROUND`）
+    3. `avg_unit_price`（明細 1 行ずつの単価 `unit_price` の単純平均。数量は考慮せず、同じ単価の明細もそれぞれ 1 件として数える。小数第 1 位に四捨五入、`ROUND`）
     4. `min_unit_price`（最小の単価）
     5. `max_unit_price`（最大の単価）
 answers:

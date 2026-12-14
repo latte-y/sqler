@@ -12,7 +12,7 @@ statement: |
   - テーブル名は `fact_orders`
   - 列は `order_id`（注文ID）、`order_date`（注文日）、`customer_id`（注文した会員のID）、`status`（注文状態）、`item_count`（その注文の `quantity` の合計）、`order_amount`（その注文の `quantity * unit_price` の合計）の 6 列（この順）
   - キャンセルされた注文も含める（`status` で区別できるようにする）
-  - 行は注文 1 件につき 1 行
+  - 行は注文 1 件につき 1 行。注文明細が 1 行もない注文は含めない
 answers:
   postgres: |
     CREATE TABLE fact_orders AS

@@ -17,6 +17,14 @@ export type NormalizedValue = null | number | boolean | string;
 export type JudgeResult =
   | { ok: true }
   | { ok: false; reason: 'column-count'; expected: number; actual: number }
+  | {
+      ok: false;
+      reason: 'column-name';
+      /** 0 始まりの列番号（最初に食い違った列） */
+      columnIndex: number;
+      expected: string;
+      actual: string;
+    }
   | { ok: false; reason: 'row-count'; expected: number; actual: number }
   | {
       ok: false;

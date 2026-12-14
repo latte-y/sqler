@@ -12,6 +12,7 @@ statement: |
   - 対象は `status` が `'cancelled'` 以外の注文のみ。回数も累計も、キャンセルされていない注文だけで数える
   - 同じ会員の中で、注文日（`ordered_at`）の昇順、同日なら `id` の昇順を注文の順番とする。同日の注文は別々の回として数え、累計にも 1 件ずつ加える
   - 出力する列は `id`（注文ID）、`user_id`、`ordered_at`、`order_number`（その会員の何回目の注文か。1 から始まる）、`order_amount`（その注文の金額）、`cumulative_amount`（その注文までの累計購入額。その注文を含む）の 6 列（この順）
+  - 注文明細が 1 行もない注文は対象外（回数にも累計にも数えない）
   - 並び順は `user_id` の昇順、`order_number` の昇順
 answers:
   postgres: |

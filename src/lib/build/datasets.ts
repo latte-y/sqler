@@ -7,6 +7,7 @@ export const SEED_FILE: Record<TestCaseId, string> = {
   sample: 'seed.sql',
   hidden1: 'seed.hidden1.sql',
   hidden2: 'seed.hidden2.sql',
+  hidden3: 'seed.hidden3.sql',
 };
 
 /** Node 側（ビルド・検証スクリプト）用。プロジェクトルートからの相対パスで読む。 */

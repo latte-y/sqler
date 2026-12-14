@@ -91,7 +91,7 @@ describe('SqlRunner: テストケースと提出', () => {
     expect(seen).toEqual(['sample', 'hidden2']);
   });
 
-  it('submit は 3 ケースを順に実行する', async () => {
+  it('submit は 4 ケースを順に実行する', async () => {
     const seen: unknown[] = [];
     const w = fakeWorker((req, reply) => {
       if (req.type !== 'run') return;
@@ -100,8 +100,8 @@ describe('SqlRunner: テストケースと提出', () => {
       reply({ type: 'done', id: req.id, outcome: { ok: true, result: rows }, elapsedMs: 1 });
     });
     const runs = await new SqlRunner(() => w, 50).submit('ec', 'select 1');
-    expect(seen).toEqual(['sample', 'hidden1', 'hidden2']);
-    expect(runs.map((r) => r.execution.kind)).toEqual(['result', 'result', 'result']);
+    expect(seen).toEqual(['sample', 'hidden1', 'hidden2', 'hidden3']);
+    expect(runs.map((r) => r.execution.kind)).toEqual(['result', 'result', 'result', 'result']);
   });
 
   it('submit は SQL エラーで止まる', async () => {
@@ -167,6 +167,6 @@ describe('SqlRunner.submit の進捗通知', () => {
     const seen: string[] = [];
     await runner.submit('ec', 'select 1', (p) => seen.push(`${p.phase}:${p.index}/${p.total}`));
     // 結果セットなし（no-result）で最初のケースで止まる
-    expect(seen).toEqual(['preparing:1/3', 'running:1/3']);
+    expect(seen).toEqual(['preparing:1/4', 'running:1/4']);
   });
 });

@@ -157,7 +157,7 @@ const topicLabel = /[A-Za-z0-9)]$/.test(topicTag) ? `${topicTag} ` : topicTag;
               ({expected.rows.length} {expected.rows.length === 1 ? 'row' : 'rows'}){expected.rows.length > PREVIEW_ROWS && ` 先頭 ${PREVIEW_ROWS} 行を表示`}
             </p>
             <p class="mt-1 text-xs text-mute">
-              {data.ordered ? '行の並び順も採点されます。' : '行の並び順は採点されません。'}列名は採点されません。
+              {data.ordered ? '行の並び順も採点されます。' : '行の並び順は採点されません。'}列名も採点されます。
             </p>
           </section>
 

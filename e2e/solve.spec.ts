@@ -35,12 +35,12 @@ async function submitSql(page: Page, sql: string) {
 const progress = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('sqler:v1:progress') ?? '{"problems":{}}').problems);
 
-test('正解の SQL を提出すると 3 / 3 通過で正解になり、コース一覧に解答済みと表示される', async ({ page }) => {
+test('正解の SQL を提出すると 4 / 4 通過で正解になり、コース一覧に解答済みと表示される', async ({ page }) => {
   await page.goto(PROBLEM);
   await submitSql(page, CORRECT);
   await expect(page.getByTestId('verdict')).toHaveText('Accepted', { timeout: 60_000 });
-  await expect(page.getByTestId('submission-summary')).toHaveText(/テストケース 3 \/ 3 通過/);
-  await expect(page.getByTestId('submission-cases').locator('[data-status="pass"]')).toHaveCount(3);
+  await expect(page.getByTestId('submission-summary')).toHaveText(/テストケース 4 \/ 4 通過/);
+  await expect(page.getByTestId('submission-cases').locator('[data-status="pass"]')).toHaveCount(4);
   await expect(page.getByTestId('next-cta')).toBeVisible();
 
   await page.goto('/courses/join/');
@@ -122,7 +122,7 @@ test('実行はサンプルのみで進捗に記録されず、一致の有無�
   const afterCorrectRun = await progress(page);
   expect(afterCorrectRun[Object.keys(afterCorrectRun)[0]]?.solved).toBeUndefined();
 
-  await runSql(page, 'SELECT id, name, 0 FROM users');
+  await runSql(page, 'SELECT id, name, 0 AS order_count FROM users');
   await expect(page.getByTestId('run-match')).toContainText('一致しません');
   const afterWrongRun = await progress(page);
   for (const p of Object.values<{ attempted?: boolean; solved?: boolean }>(afterWrongRun)) {
@@ -140,10 +140,10 @@ test('サンプルだけ通る SQL は提出で隠しケースの失敗が表示
 
   // 提出では隠しケースで落ちる
   await submitSql(page, SAMPLE_ONLY);
-  await expect(page.getByTestId('submission-summary')).toHaveText('✗ テストケース 1 / 3 通過', { timeout: 60_000 });
+  await expect(page.getByTestId('submission-summary')).toHaveText('✗ テストケース 1 / 4 通過', { timeout: 60_000 });
   const cases = page.getByTestId('submission-cases');
   await expect(cases.locator('[data-status="pass"]')).toHaveCount(1);
-  await expect(cases.locator('[data-status="fail"]')).toHaveCount(2);
+  await expect(cases.locator('[data-status="fail"]')).toHaveCount(3);
   await expect(page.getByTestId('verdict')).toHaveText('Wrong Answer');
   await expect(page.getByTestId('submission-failure').getByRole('heading', { name: 'あなたの結果' })).toBeVisible();
   await expect(page.getByTestId('submission-failure').getByRole('heading', { name: '期待する結果' })).toBeVisible();
@@ -164,7 +164,7 @@ test('ショートカット: Ctrl/Cmd+Enter は実行、Ctrl/Cmd+Shift+Enter は
   await expect(page.getByTestId('submission-result')).toHaveCount(0);
 
   await page.keyboard.press('ControlOrMeta+Shift+Enter');
-  await expect(page.getByTestId('submission-summary')).toHaveText(/テストケース 3 \/ 3 通過/, { timeout: 60_000 });
+  await expect(page.getByTestId('submission-summary')).toHaveText(/テストケース 4 \/ 4 通過/, { timeout: 60_000 });
   await expect(page.getByTestId('run-result')).toHaveCount(0);
 });
 
@@ -174,15 +174,19 @@ test('SQL エラー・MySQL の書き方のヒント・破壊的な SQL は次�
   // 提出でのエラーは最初のケースで止まり、残りは未実行
   await submitSql(page, 'SELECT `id` FROM users LIMIT 0, 3');
   await expect(page.getByText('MySQL の書き方かもしれません')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('submission-summary')).toHaveText('✗ テストケース 0 / 3 通過');
+  await expect(page.getByTestId('submission-summary')).toHaveText('✗ テストケース 0 / 4 通過');
   await expect(page.getByTestId('verdict')).toHaveText('Runtime Error');
-  await expect(page.getByTestId('submission-cases').locator('[data-status="skipped"]')).toHaveCount(2);
+  await expect(page.getByTestId('submission-cases').locator('[data-status="skipped"]')).toHaveCount(3);
 
   await runSql(page, 'DROP TABLE orders CASCADE');
   await expect(page.getByText('SELECT 文の結果がありません')).toBeVisible();
 
-  await runSql(page, 'SELECT id, name, 0 FROM users');
+  await runSql(page, 'SELECT id, name, 0 AS order_count FROM users');
   await expect(page.getByTestId('run-match')).toContainText(/一致しません.*(結果の行が違います|行目が違います)/);
+
+  // 列名も採点する（値が合っていても、列名が違えば一致しない）
+  await runSql(page, CORRECT.replace('AS order_count', 'AS cnt'));
+  await expect(page.getByTestId('run-match')).toContainText('3 列目の列名が違います（期待 order_count / あなたの結果 cnt）');
 
   // DROP した orders がまだ使える = 毎回まっさらな状態で実行されている
   await runSql(page, 'SELECT COUNT(*) FROM orders');

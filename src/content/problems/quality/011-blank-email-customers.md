@@ -12,7 +12,7 @@ statement: |
   - 対象は `email` が NULL の行、または `email` が空文字・空白だけの行（`TRIM(email)` が空文字になる行）
   - 出力する列は `customer_id`、`name`、`email_state` の 3 列（この順）
   - `email_state` は、`email` が NULL なら `'null'`、空文字・空白だけなら `'blank'`
-  - 並び順は `customer_id` の昇順（NULL は最後）、同じ場合は `name` の昇順
+  - 並び順は `customer_id` の昇順（NULL は最後）、同じ場合は `name` の昇順（NULL は最後）、さらに同じ場合は `email_state` の昇順
 answers:
   postgres: |
     SELECT
@@ -21,7 +21,7 @@ answers:
       CASE WHEN email IS NULL THEN 'null' ELSE 'blank' END AS email_state
     FROM stg_customers
     WHERE email IS NULL OR TRIM(email) = ''
-    ORDER BY customer_id, name
+    ORDER BY customer_id, name, email_state
 wrongAnswers:
   - sql: |
       SELECT customer_id, name, 'blank' AS email_state
@@ -58,7 +58,7 @@ SELECT
   CASE WHEN email IS NULL THEN 'null' ELSE 'blank' END AS email_state
 FROM stg_customers
 WHERE email IS NULL OR TRIM(email) = ''
-ORDER BY customer_id, name
+ORDER BY customer_id, name, email_state
 ```
 
 - `TRIM(email) = ''` で、前後の空白を取り除いた結果が空文字になる行（空文字・空白だけ）を拾います。PostgreSQL の `TRIM` は、既定では半角スペースを取り除きます。

@@ -39,9 +39,13 @@ interface Loaded {
   data: ProblemFrontmatter;
 }
 
+// 環境変数 VALIDATE_DATASET=ec のように指定すると、そのデータセットの問題だけを調べる（作業中の確認を速くするため。CI は全件）
+const ONLY_DATASET = process.env.VALIDATE_DATASET;
+
 async function main() {
-  // 5. データセットの schema と seed（サンプル・隠し 1・隠し 2）が読み込める
+  // 5. データセットの schema と seed（サンプル・隠し 1〜3）が読み込める
   for (const name of DATASET_NAMES) {
+    if (ONLY_DATASET && name !== ONLY_DATASET) continue;
     for (const testCase of TEST_CASES) {
       try {
         await getPristine(name, testCase);
@@ -91,6 +95,7 @@ async function main() {
 
   // 2〜4. 模範解答・ORDER BY・誤答
   for (const { file, data } of loaded) {
+    if (ONLY_DATASET && data.dataset !== ONLY_DATASET) continue;
     // check がある問題は、check の SELECT の結果で採点する
     const modelSql = withCheck(data.answers.postgres, data.check);
     if (data.ordered && !/\border\s+by\b/i.test(data.check ?? data.answers.postgres)) {
@@ -133,12 +138,19 @@ async function main() {
     if (!data.wrongAnswers?.length) {
       console.warn(`  警告 ${file}: wrongAnswers がありません（1 件以上を推奨）`);
     }
-    // 各誤答は、少なくとも 1 つのテストケースでエラーまたは不正解になること（エラー・結果なしも不正解）
+    // 各誤答は、少なくとも 1 つのテストケースでエラーまたは不正解になること（エラー・結果なしも不正解）。
+    // 列名だけの違いは数えない（誤答は中身の間違いを見分けるためのもの）
     for (const [i, w] of (data.wrongAnswers ?? []).entries()) {
       let failsSomewhere = false;
       for (const testCase of TEST_CASES) {
         const out = await runIsolated(data.dataset, withCheck(w.sql, data.check), testCase);
-        if (!out.ok || !out.result || !judge(expectedByCase.get(testCase)!, out.result, data.ordered).ok) {
+        const expected = expectedByCase.get(testCase)!;
+        // 列名を期待どおりにそろえたうえで判定する（列名以外に違いがあるか）
+        const verdict =
+          out.ok && out.result
+            ? judge(expected, { ...out.result, fields: out.result.fields.map((f, c) => ({ ...f, name: expected.fields[c]?.name ?? f.name })) }, data.ordered)
+            : null;
+        if (!verdict || !verdict.ok) {
           failsSomewhere = true;
           break;
         }
@@ -148,7 +160,9 @@ async function main() {
   }
 
   console.log(
-    `問題 ${loaded.length} 件 / データセット ${DATASET_NAMES.length} 件 × テストケース ${TEST_CASES.length} 種を検証しました`,
+    ONLY_DATASET
+      ? `データセット ${ONLY_DATASET} の問題 ${loaded.filter((l) => l.data.dataset === ONLY_DATASET).length} 件 × テストケース ${TEST_CASES.length} 種を検証しました（ほかのデータセットは省略）`
+      : `問題 ${loaded.length} 件 / データセット ${DATASET_NAMES.length} 件 × テストケース ${TEST_CASES.length} 種を検証しました`,
   );
   if (errors.length > 0) {
     console.error(`\n失敗 ${errors.length} 件:`);

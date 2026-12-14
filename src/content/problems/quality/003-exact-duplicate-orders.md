@@ -12,7 +12,7 @@ statement: |
   - 比較する列は `order_id`、`customer_id`、`order_date`、`status`、`total_amount`、`loaded_at` の 6 列すべて（NULL どうしは同じ値として扱う）
   - `order_id` が同じでも、ほかの列の値が違う行は別のグループとして扱い、1 行しかなければ出力しない
   - 出力する列は上の 6 列と、そのグループの行数 `dup_count`（この順）
-  - 並び順は `order_id` の昇順、同じ場合は `loaded_at` の昇順
+  - 並び順は `order_id` の昇順、同じ場合は `loaded_at` の昇順、さらに同じ場合は `customer_id`、`order_date`、`status`、`total_amount` の昇順（NULL は最後）
 answers:
   postgres: |
     SELECT
@@ -21,7 +21,7 @@ answers:
     FROM stg_orders
     GROUP BY order_id, customer_id, order_date, status, total_amount, loaded_at
     HAVING COUNT(*) >= 2
-    ORDER BY order_id, loaded_at
+    ORDER BY order_id, loaded_at, customer_id, order_date, status, total_amount
 wrongAnswers:
   - sql: |
       SELECT
@@ -62,7 +62,7 @@ SELECT
 FROM stg_orders
 GROUP BY order_id, customer_id, order_date, status, total_amount, loaded_at
 HAVING COUNT(*) >= 2
-ORDER BY order_id, loaded_at
+ORDER BY order_id, loaded_at, customer_id, order_date, status, total_amount
 ```
 
 サンプルデータでは、注文 1005 が 2 行、注文 1023 が 3 行、完全に同じ内容で入っており、計 2 件が見つかります。

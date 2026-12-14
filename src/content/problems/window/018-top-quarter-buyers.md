@@ -12,6 +12,7 @@ statement: |
   会員の購入額は、その会員の注文明細の `quantity * unit_price` の合計とします（注文のない会員は対象外）。「上位 25%」は、購入額の多い順の `PERCENT_RANK()`（最も多い会員が 0、最も少ない会員が 1）が 0.25 以下の会員とします。購入額が同じ会員は同じ値になります。
 
   - 出力する列は `user_id`、`total_spent`（購入額）、`percent_rank`（`PERCENT_RANK()` の値を小数第 2 位まで・四捨五入）の 3 列（この順）
+  - `percent_rank` の列は表示用に丸めた値。上位 25% の判定は、丸める前の `PERCENT_RANK()` の値で行う
   - 並び順は `total_spent` の降順、同額なら `user_id` の昇順
 answers:
   postgres: |

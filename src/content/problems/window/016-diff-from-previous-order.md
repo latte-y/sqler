@@ -13,6 +13,7 @@ statement: |
 
   - 出力する列は `user_id`、`order_id`（注文ID）、`ordered_at`、`order_total`（注文金額）、`diff_from_prev`（今回の注文金額 - 前回の注文金額）の 5 列（この順）
   - 会員の最初の注文は前回がないので、`diff_from_prev` は NULL
+  - 注文明細が 1 行もない注文は対象外（「前回の注文」にも数えない）
   - 並び順は `user_id`、`ordered_at`、`order_id` の昇順
 answers:
   postgres: |

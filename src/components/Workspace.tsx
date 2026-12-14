@@ -31,7 +31,7 @@ interface Props {
   ordered: boolean;
   /** テーブルを作る問題で、解答のあとに実行して採点に使う SELECT */
   check?: string;
-  /** テストケースごとの期待結果（sample / hidden1 / hidden2） */
+  /** テストケースごとの期待結果（sample / hidden1 / hidden2 / hidden3） */
   expectedCases: Record<TestCaseId, ResultSet>;
   schema: EditorSchema;
   /** サイト全体の並び順（コース順 → order） */
@@ -317,7 +317,7 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
               </p>
               <ResultTable result={expectedCases.sample} caption="サンプルの期待される出力" />
               <p className="text-xs text-mute">
-                {ordered ? '行の並び順も採点されます。' : '行の並び順は採点されません。'}列名は採点されません。
+                {ordered ? '行の並び順も採点されます。' : '行の並び順は採点されません。'}列名も採点されます。
               </p>
             </div>
           )}

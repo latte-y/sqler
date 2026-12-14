@@ -14,14 +14,14 @@ statement: |
     - 前後に空白がある（`email` と `TRIM(email)` が違う）
   - `email` が NULL の行は別の不良（欠損）なので、この問題では含めない
   - 出力する列は `customer_id`、`name`、`email` の 3 列（この順）
-  - 並び順は `customer_id` の昇順（NULL は最後）、同じ場合は `name` の昇順
+  - 並び順は `customer_id` の昇順（NULL は最後）、同じ場合は `name` の昇順（NULL は最後）、さらに同じ場合は `email` の昇順
 answers:
   postgres: |
     SELECT customer_id, name, email
     FROM stg_customers
     WHERE email IS NOT NULL
       AND (email NOT LIKE '%@%' OR email <> TRIM(email))
-    ORDER BY customer_id, name
+    ORDER BY customer_id, name, email
 wrongAnswers:
   - sql: |
       SELECT customer_id, name, email
@@ -64,7 +64,7 @@ SELECT customer_id, name, email
 FROM stg_customers
 WHERE email IS NOT NULL
   AND (email NOT LIKE '%@%' OR email <> TRIM(email))
-ORDER BY customer_id, name
+ORDER BY customer_id, name, email
 ```
 
 - `email NOT LIKE '%@%'` は、`@` を 1 文字も含まない値です。空文字もここに入ります。

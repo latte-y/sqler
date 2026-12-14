@@ -12,8 +12,8 @@ statement: |
   - `customer_id_null`: `stg_customers` で `customer_id` が NULL の行数
   - `email_missing`: `stg_customers` で `email` が NULL、または空文字・空白だけの行数
   - `status_invalid`: `stg_orders` で `status` が NULL、または `'paid'`・`'shipped'`・`'cancelled'`（この綴りと完全に一致するもの）以外の行数
-  - `order_future_date`: `stg_orders` で `order_date` が `2025-10-01` より後の行数
-  - `item_out_of_range`: `stg_order_items` で `quantity` が 0 以下、または `unit_price` が負の行数
+  - `order_future_date`: `stg_orders` で `order_date` が `2025-10-01` より後の行数（`order_date` が NULL の行は数えない）
+  - `item_out_of_range`: `stg_order_items` で `quantity` が 0 以下、または `unit_price` が負の行数（NULL の列は範囲外とみなさない）
   - 出力する列は `check_name`、`violation_count`（違反の行数）、`result` の 3 列（この順）
   - `result` は、`violation_count` が 0 なら `'OK'`、1 以上なら `'NG'`
   - 違反が 0 件のチェックも 1 行として出力する

@@ -10,6 +10,8 @@ export function describeJudgeResult(result: JudgeResult, ordered: boolean): stri
   switch (result.reason) {
     case 'column-count':
       return `列の数が違います（期待 ${result.expected} 列 / あなたの結果 ${result.actual} 列）`;
+    case 'column-name':
+      return `${result.columnIndex + 1} 列目の列名が違います（期待 ${result.expected} / あなたの結果 ${result.actual}）。AS で列名を付けてください`;
     case 'row-count':
       return `行の数が違います（期待 ${result.expected} 行 / あなたの結果 ${result.actual} 行）`;
     case 'row-mismatch':
@@ -36,6 +38,7 @@ const CASE_LABEL: Record<TestCaseId, string> = {
   sample: 'テストケース 1（サンプル）',
   hidden1: 'テストケース 2',
   hidden2: 'テストケース 3',
+  hidden3: 'テストケース 4',
 };
 
 /** テストケースの表示名 */

@@ -41,7 +41,7 @@ describe('normalizeValue', () => {
 describe('judge', () => {
   it('数値 1 と 1.0 は一致する（int と numeric）', () => {
     const e = rs([f('a', OID.INT4)], [[1]]);
-    const a = rs([f('b', OID.NUMERIC)], [['1.0']]);
+    const a = rs([f('a', OID.NUMERIC)], [['1.0']]);
     expect(judge(e, a, true)).toEqual({ ok: true });
   });
 
@@ -71,10 +71,18 @@ describe('judge', () => {
     expect(judge(rs(t, [[null, 'x']]), rs(t, [[0, 'x']]), true).ok).toBe(false);
   });
 
-  it('列名は比較しない', () => {
-    const e = rs([f('x', OID.INT4)], [[1]]);
-    const a = rs([f('completely_different', OID.INT4)], [[1]]);
-    expect(judge(e, a, true).ok).toBe(true);
+  it('列名が違えば不正解（最初に食い違った列を報告する）', () => {
+    const e = rs([f('id', OID.INT4), f('total', OID.INT4)], [[1, 2]]);
+    const a = rs([f('id', OID.INT4), f('sum', OID.INT4)], [[1, 2]]);
+    const r = judge(e, a, true);
+    expect(r).toEqual({ ok: false, reason: 'column-name', columnIndex: 1, expected: 'total', actual: 'sum' });
+    expect(describeJudgeResult(r, true)).toBe('2 列目の列名が違います（期待 total / あなたの結果 sum）。AS で列名を付けてください');
+  });
+
+  it('列名は大文字小文字も区別する（引用符付きの別名は小文字にならない）', () => {
+    const e = rs([f('total', OID.INT4)], [[1]]);
+    const a = rs([f('Total', OID.INT4)], [[1]]);
+    expect(judge(e, a, true)).toMatchObject({ ok: false, reason: 'column-name' });
   });
 
   it('列数が違う場合', () => {

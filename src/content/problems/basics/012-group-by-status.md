@@ -10,6 +10,7 @@ statement: |
   `orders` テーブルについて、注文状態（`status`）ごとの注文件数を求めてください。
 
   - 出力する列は `status`、`order_count`（注文件数）の 2 列（この順）
+  - 注文が 1 件もない状態は出力しない
   - 件数の多い順に並べる。件数が同じ場合は `status` のアルファベット昇順にする
 answers:
   postgres: |

@@ -9,10 +9,10 @@ tags: [CASE, WHERE, データ品質]
 statement: |
   取り込んだ注文明細データ `stg_order_items` から、値が範囲外の明細を取り出し、どの条件に当たったかを示してください。
 
-  - 範囲外とは、`quantity`（数量）が 0 以下、または `unit_price`（単価）が負（0 未満）のこと。単価が 0 は範囲内として扱う
+  - 範囲外とは、`quantity`（数量）が 0 以下、または `unit_price`（単価）が負（0 未満）のこと。単価が 0 は範囲内として扱う。`quantity` や `unit_price` が NULL の場合は、その列については範囲外とみなさない（`reason` の判定も同じ）
   - 出力する列は `order_id`、`line_no`、`quantity`、`unit_price`、`reason` の 5 列（この順）
   - `reason` は、数量だけが範囲外なら `'quantity'`、単価だけが範囲外なら `'unit_price'`、両方なら `'both'`
-  - 並び順は `order_id` の昇順、同じ場合は `line_no` の昇順
+  - 並び順は `order_id` の昇順、同じ場合は `line_no` の昇順、さらに同じ場合は `quantity`、`unit_price` の昇順（NULL は最後。`(order_id, line_no)` が重複している行があるため）
 answers:
   postgres: |
     SELECT
@@ -27,7 +27,7 @@ answers:
       END AS reason
     FROM stg_order_items
     WHERE quantity <= 0 OR unit_price < 0
-    ORDER BY order_id, line_no
+    ORDER BY order_id, line_no, quantity, unit_price
 wrongAnswers:
   - sql: |
       SELECT
@@ -90,7 +90,7 @@ SELECT
   END AS reason
 FROM stg_order_items
 WHERE quantity <= 0 OR unit_price < 0
-ORDER BY order_id, line_no
+ORDER BY order_id, line_no, quantity, unit_price
 ```
 
 - `WHERE quantity <= 0 OR unit_price < 0` で、どちらか一方でも範囲外の行に絞ります。

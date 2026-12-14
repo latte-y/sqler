@@ -10,6 +10,7 @@ statement: |
   実務では、入力ミスや桁違いの値を見つけるために、平均ではなく四分位範囲（IQR）で外れ値を探すことがあります（平均は外れ値そのものに引っ張られるため）。取り込んだ注文明細 `stg_order_items` の明細金額（`quantity * unit_price`）で、外れ値の明細を取り出してください。
 
   - 明細金額は `quantity * unit_price`。`stg_order_items` のすべての行（範囲外の値や重複している行も含む）を対象に計算する
+  - 明細金額が NULL の行（`quantity` か `unit_price` が NULL）は、四分位数の計算にも外れ値の判定にも含めない
   - 第 1 四分位数 `q1` と第 3 四分位数 `q3` は、`PERCENTILE_CONT(0.25)`・`PERCENTILE_CONT(0.75)` で全行から求める。`iqr` は `q3 - q1`
   - 外れ値は、明細金額が `q1 - 1.5 * iqr` より小さい、または `q3 + 1.5 * iqr` より大きい行（境界ちょうどは外れ値ではない）
   - 出力する列は `order_id`、`line_no`、`line_amount`（明細金額）、`side` の 4 列（この順）

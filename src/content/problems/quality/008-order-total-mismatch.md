@@ -11,6 +11,7 @@ statement: |
 
   - 対象は、`stg_orders` の中で `order_id` が 1 行しかない注文だけ。同じ `order_id` が 2 行以上ある注文は、どの行が正しいか決められないので、この問題では対象外
   - 明細の合計は、`stg_order_items` のその注文の行すべて（`(order_id, line_no)` が重複している行や範囲外の値の行も、そのまま）で計算する
+  - `quantity` か `unit_price` が NULL の明細は、合計に足さない（0 として扱う）。`total_amount` が NULL の注文は、比べられないので対象外
   - 明細が 1 行もない注文は、明細の合計を 0 として比べる（`total_amount` が 0 なら一致、0 以外なら不一致）
   - 出力する列は `order_id`、`total_amount`、`items_total`（明細の合計）、`diff`（`total_amount` から `items_total` を引いた値）の 4 列（この順）
   - 並び順は `order_id` の昇順

@@ -12,6 +12,7 @@ statement: |
   - キャンセルされていない注文（`orders.status` が `'cancelled'` 以外）だけを対象にする
   - 1 件の注文の金額は、その注文の明細の `quantity * unit_price` の合計とする
   - 月は `orders.ordered_at` の年月とする
+  - 注文明細が 1 件もない注文は対象外（`order_count` にも数えない）
   - 出力する列は `month`（`'2025-01'` のような `YYYY-MM` 形式の文字列）、`order_count`（注文数）、`avg_amount`（注文金額の平均）、`median_amount`（注文金額の中央値）の 4 列（この順）
   - `avg_amount` と `median_amount` は、小数第 1 位で四捨五入した整数にする。中央値は、注文数が偶数の月は真ん中 2 件の平均とする（連続値の中央値）
   - 並び順は `month` の昇順

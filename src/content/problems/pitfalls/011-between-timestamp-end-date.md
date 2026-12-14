@@ -13,6 +13,7 @@ statement: |
 
   - 出力する列は `update_date`（`updated_at` の日付部分）、`order_count`（注文数）、`total_amount`（`amount` の合計）の 3 列（この順）
   - 更新日の古い順に並べる
+  - 注文数は `src_orders` の行数（1 注文 1 行）
   - 更新のない日は出力しなくてよい
 answers:
   postgres: |

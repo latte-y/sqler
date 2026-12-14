@@ -12,14 +12,14 @@ statement: |
   - 許可されている値は `'paid'`、`'shipped'`、`'cancelled'` の 3 つだけ（小文字のこの綴りと完全に一致するもの。`'Paid'` や末尾に空白のある値は許可されない）
   - `status` が NULL の注文も不正として含める
   - 出力する列は `order_id`、`status` の 2 列（この順）
-  - 並び順は `order_id` の昇順
+  - 並び順は `order_id` の昇順、同じ場合は `status` の昇順（NULL は最後。`order_id` が重複している行があるため）
 answers:
   postgres: |
     SELECT order_id, status
     FROM stg_orders
     WHERE status NOT IN ('paid', 'shipped', 'cancelled')
        OR status IS NULL
-    ORDER BY order_id
+    ORDER BY order_id, status
 wrongAnswers:
   - sql: |
       SELECT order_id, status
@@ -52,7 +52,7 @@ SELECT order_id, status
 FROM stg_orders
 WHERE status NOT IN ('paid', 'shipped', 'cancelled')
    OR status IS NULL
-ORDER BY order_id
+ORDER BY order_id, status
 ```
 
 - `status NOT IN (...)` で、許可された 3 つ以外の値を拾います。

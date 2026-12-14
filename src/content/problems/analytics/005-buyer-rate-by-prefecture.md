@@ -12,7 +12,7 @@ statement: |
   - `users.prefecture` が NULL の会員は、`'未登録'` という 1 つの都道府県としてまとめる
   - 購入者が 0 人の都道府県も出力する（購入者数 0、購入者率 0.0）
   - 出力する列は `prefecture`、`member_count`（会員数）、`buyer_count`（購入者数。同じ会員は 1 人と数える）、`buyer_rate`（購入者率。購入者数 ÷ 会員数 × 100 を小数第 1 位まで、四捨五入）の 4 列（この順）
-  - 並び順は `buyer_rate` の降順、同じ場合は `member_count` の降順、それも同じ場合は `prefecture` の昇順
+  - 並び順は（出力する、丸めた後の）`buyer_rate` の降順、同じ場合は `member_count` の降順、それも同じ場合は `prefecture` の昇順
 answers:
   postgres: |
     WITH buyers AS (

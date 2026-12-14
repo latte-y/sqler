@@ -13,7 +13,7 @@ statement: |
   - 列は `sales_month`（月。`'2025-01'` のような `YYYY-MM` の文字列）、`customer_id`（会員ID）、`order_count`（その月の注文数）、`sales_amount`（その月の売上金額）の 4 列（この順）
   - 行は「全会員 × 対象の月」の組み合わせ 1 つにつき 1 行。注文のない会員も、注文のない月も含め、その場合は `order_count`、`sales_amount` とも 0
   - 対象の月は、キャンセルされていない注文がある最初の月から最後の月までのすべての月（途中で注文が 1 件もない月も含める）
-  - 注文数と売上金額は、キャンセルされていない注文（`status` が `'cancelled'` 以外）だけで数える。売上金額は注文明細の `quantity * unit_price` の合計
+  - 注文数と売上金額は、キャンセルされていない注文（`status` が `'cancelled'` 以外）だけで数える。売上金額は注文明細の `quantity * unit_price` の合計。注文明細が 1 行もない注文は、注文数にも数えない
 answers:
   postgres: |
     CREATE TABLE agg_customer_monthly AS
