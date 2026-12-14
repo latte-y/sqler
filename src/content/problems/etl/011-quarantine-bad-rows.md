@@ -15,7 +15,7 @@ statement: |
   - 正しい行は `dw_store_sales`（列は `line_no`、`sale_date`（`DATE`）、`store_code`、`amount`（`INTEGER`））に入れる。すでに入っている行はそのまま残し、重複して入れたり、エラーにしたりしない
   - 不正な行は `store_sales_errors` に 1 行ずつ入れる。`line_no` は元の行番号、`error_reason` は下の 3 つのどれか
   - 正しい行と不正な行の判定は、次の規則による
-    - `sale_date`: 前後の半角スペースを取り除く。形式は `YYYY-MM-DD` か `YYYY/MM/DD`（月・日は 2 桁。`/` を `-` に置き換えてから判定するので、`2025-09/26` のように混ざった形も正しい日付として扱う）。`2025-02-30` のような存在しない日付や、日付でない文字列、空文字、NULL は不正
+    - `sale_date`: 前後の半角スペースを取り除く。形式は `YYYY-MM-DD` か `YYYY/MM/DD`（月・日は 2 桁。区切りは `-` か `/` のどちらかにそろっている必要があり、`2025-09/26` のように混ざった形は不正）。`2025-02-30` のような存在しない日付や、日付でない文字列、空文字、NULL は不正
     - `store_code`: 前後の半角スペースを取り除き、大文字にそろえる。取り除いたあとに空になるもの、NULL は不正
     - `amount`: 前後の半角スペースを取り除き、`¥` とカンマ `,` を取り除く（空白を先に取り除く。`¥` のあとに空白が残る `'¥ 1,200'` は不正）。残りが半角数字だけのものが正しい金額。負の値、小数、数字以外を含むもの、空文字、NULL は不正（`0` は正しい）
   - 複数の項目が不正な行は、`sale_date`、`store_code`、`amount` の順に最初に当てはまったものだけを理由にする。`error_reason` は、日付が不正なら `'invalid_sale_date'`、店舗コードが不正なら `'invalid_store_code'`、金額が不正なら `'invalid_amount'`
@@ -39,7 +39,7 @@ answers:
     FROM (
       SELECT
         line_no,
-        REPLACE(TRIM(sale_date), '/', '-') AS d,
+        CASE WHEN TRIM(sale_date) ~ '^[0-9]{4}/[0-9]{2}/[0-9]{2}$' THEN REPLACE(TRIM(sale_date), '/', '-') ELSE TRIM(sale_date) END AS d,
         UPPER(TRIM(store_code)) AS store_code,
         REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
       FROM raw_store_sales
@@ -90,7 +90,7 @@ wrongAnswers:
       FROM (
         SELECT
           line_no,
-          REPLACE(TRIM(sale_date), '/', '-') AS d,
+          CASE WHEN TRIM(sale_date) ~ '^[0-9]{4}/[0-9]{2}/[0-9]{2}$' THEN REPLACE(TRIM(sale_date), '/', '-') ELSE TRIM(sale_date) END AS d,
           UPPER(TRIM(store_code)) AS store_code,
           REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
         FROM raw_store_sales
@@ -136,7 +136,7 @@ wrongAnswers:
       FROM (
         SELECT
           line_no,
-          REPLACE(TRIM(sale_date), '/', '-') AS d,
+          CASE WHEN TRIM(sale_date) ~ '^[0-9]{4}/[0-9]{2}/[0-9]{2}$' THEN REPLACE(TRIM(sale_date), '/', '-') ELSE TRIM(sale_date) END AS d,
           UPPER(TRIM(store_code)) AS store_code,
           REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
         FROM raw_store_sales
@@ -178,7 +178,7 @@ wrongAnswers:
       FROM (
         SELECT
           line_no,
-          REPLACE(TRIM(sale_date), '/', '-') AS d,
+          CASE WHEN TRIM(sale_date) ~ '^[0-9]{4}/[0-9]{2}/[0-9]{2}$' THEN REPLACE(TRIM(sale_date), '/', '-') ELSE TRIM(sale_date) END AS d,
           UPPER(TRIM(store_code)) AS store_code,
           REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
         FROM raw_store_sales

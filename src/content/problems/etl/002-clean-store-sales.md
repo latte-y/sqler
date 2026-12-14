@@ -11,7 +11,7 @@ statement: |
 
   - テーブル名は `clean_store_sales`
   - 列は `line_no`（`INTEGER`）、`sale_date`（`DATE`）、`store_code`（`TEXT`）、`amount`（`INTEGER`）の 4 列（この順）
-  - `sale_date`: 前後の半角スペースを取り除く。形式は `YYYY-MM-DD` か `YYYY/MM/DD`（月・日は 2 桁。`/` を `-` に置き換えてから判定するので、`2025-09/26` のように混ざった形も正しい日付として扱う。`2025-9-26` や `20250926` は不正）。`2025-02-30` のような存在しない日付、日付でない文字列、空文字、NULL も不正
+  - `sale_date`: 前後の半角スペースを取り除く。形式は `YYYY-MM-DD` か `YYYY/MM/DD`（月・日は 2 桁。区切りは `-` か `/` のどちらかにそろっている必要があり、`2025-09/26` のように混ざった形は不正。`2025-9-26` や `20250926` は不正）。`2025-02-30` のような存在しない日付、日付でない文字列、空文字、NULL も不正
   - `store_code`: 前後の半角スペースを取り除き、大文字にそろえる（`' s01 '` → `'S01'`）。取り除いたあとに空になるもの、NULL は不正
   - `amount`: 前後の半角スペースを取り除き、`¥` とカンマ `,` を取り除く（`'¥1,200'` → `1200`。空白を先に取り除くので、`¥` のあとに空白が残る `'¥ 1,200'` は不正）。残りが半角数字だけのものが正しい金額。負の値、小数、数字以外を含むもの、空文字、NULL は不正（`0` は正しい）
   - 日付・店舗コード・金額のどれか 1 つでも不正な行は、`clean_store_sales` に入れない
@@ -21,7 +21,7 @@ answers:
     WITH cleaned AS (
       SELECT
         line_no,
-        REPLACE(TRIM(sale_date), '/', '-') AS d,
+        CASE WHEN TRIM(sale_date) ~ '^[0-9]{4}/[0-9]{2}/[0-9]{2}$' THEN REPLACE(TRIM(sale_date), '/', '-') ELSE TRIM(sale_date) END AS d,
         UPPER(TRIM(store_code)) AS store_code,
         REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
       FROM raw_store_sales
@@ -59,6 +59,37 @@ check: |
 wrongAnswers:
   - sql: |
       CREATE TABLE clean_store_sales AS
+      WITH cleaned AS (
+        SELECT
+          line_no,
+          REPLACE(TRIM(sale_date), '/', '-') AS d,
+          UPPER(TRIM(store_code)) AS store_code,
+          REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
+        FROM raw_store_sales
+      ),
+      parsed AS (
+        SELECT
+          line_no,
+          store_code,
+          a,
+          CASE
+            WHEN d ~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' THEN
+              CASE
+                WHEN (LEFT(d, 7) || '-01')::date + (RIGHT(d, 2)::int - 1)
+                     < (LEFT(d, 7) || '-01')::date + INTERVAL '1 month'
+                THEN d::date
+              END
+          END AS sale_date
+        FROM cleaned
+      )
+      SELECT line_no, sale_date, store_code, a::integer AS amount
+      FROM parsed
+      WHERE sale_date IS NOT NULL
+        AND store_code <> ''
+        AND a ~ '^[0-9]+$'
+    reason: '`/` をすべて `-` に置き換えてから判定しているので、`2025-09/26` のように区切りが混ざった日付も正しい日付として通ってしまう。`YYYY/MM/DD` の形のものだけを置き換える'
+  - sql: |
+      CREATE TABLE clean_store_sales AS
       SELECT
         line_no,
         REPLACE(TRIM(sale_date), '/', '-')::date AS sale_date,
@@ -71,7 +102,7 @@ wrongAnswers:
       WITH cleaned AS (
         SELECT
           line_no,
-          REPLACE(TRIM(sale_date), '/', '-') AS d,
+          CASE WHEN TRIM(sale_date) ~ '^[0-9]{4}/[0-9]{2}/[0-9]{2}$' THEN REPLACE(TRIM(sale_date), '/', '-') ELSE TRIM(sale_date) END AS d,
           TRIM(store_code) AS store_code,
           REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
         FROM raw_store_sales
@@ -102,7 +133,7 @@ wrongAnswers:
       WITH cleaned AS (
         SELECT
           line_no,
-          REPLACE(TRIM(sale_date), '/', '-') AS d,
+          CASE WHEN TRIM(sale_date) ~ '^[0-9]{4}/[0-9]{2}/[0-9]{2}$' THEN REPLACE(TRIM(sale_date), '/', '-') ELSE TRIM(sale_date) END AS d,
           UPPER(TRIM(store_code)) AS store_code,
           REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
         FROM raw_store_sales
@@ -146,7 +177,7 @@ CREATE TABLE clean_store_sales AS
 WITH cleaned AS (
   SELECT
     line_no,
-    REPLACE(TRIM(sale_date), '/', '-') AS d,
+    CASE WHEN TRIM(sale_date) ~ '^[0-9]{4}/[0-9]{2}/[0-9]{2}$' THEN REPLACE(TRIM(sale_date), '/', '-') ELSE TRIM(sale_date) END AS d,
     UPPER(TRIM(store_code)) AS store_code,
     REPLACE(REPLACE(TRIM(amount), '¥', ''), ',', '') AS a
   FROM raw_store_sales
@@ -168,7 +199,7 @@ FROM parsed
 WHERE sale_date IS NOT NULL AND store_code <> '' AND a ~ '^[0-9]+$'
 ```
 
-- `cleaned` で空白の除去、`/` の統一、大文字化、`¥` とカンマの除去をします。`NULL` は `TRIM` や `REPLACE` を通っても `NULL` のままです。
+- `cleaned` で空白の除去、`YYYY/MM/DD` の形のものだけ `/` を `-` に統一（区切りが混ざったものはそのまま残り、次の正規表現で不正になる）、大文字化、`¥` とカンマの除去をします。`NULL` は `TRIM` や `REPLACE` を通っても `NULL` のままです。
 - `parsed` では、先に正規表現（`~`）で `YYYY-MM-DD` の形かどうかを確かめます。`NULL` のときは条件が真にならないので、`CASE` は `NULL` を返します。
 - `2025-02-30` は形だけなら正しく見えます。そこで、その月の 1 日に「日 - 1」日を足し、翌月 1 日より前に収まるかで、存在する日付かどうかを確かめます。2 月 30 日なら 3 月 1 日になって翌月に入るので、不正です。
 - `CASE` を入れ子にしているのは、「形を確かめてから変換する」順序を保証するためです。`WHERE` や `AND` で並べただけだと、確かめる前に変換が走ってエラーになることがあります。

@@ -52,7 +52,8 @@ INSERT INTO stg_orders (order_id, customer_id, order_date, status, total_amount,
   (8015, 412, '2025-09-11', 'refunded ', 500, '2025-09-30 05:30:00'),
   (8016, 998, '2025-09-12', '', 0, '2025-09-30 05:30:00'),
   (8017, 413, '2024-02-29', 'shipped', 12200, '2025-09-30 05:30:00'),
-  (8018, 415, '2025-09-30', 'shipped', 800, '2025-09-30 06:00:01');
+  (8018, 415, '2025-09-30', 'shipped', 800, '2025-09-30 06:00:01'),
+  (8019, 401, '2025-09-18', 'shipped', -1200, '2025-09-30 05:30:00');  -- 合計金額がマイナス（quality/015 の order_negative_total。ほかのテストケースでは 0 件）
 
 INSERT INTO stg_order_items (order_id, line_no, product_code, quantity, unit_price, loaded_at) VALUES
   (8001, 1, 'P-101', 2, 1500, '2025-09-30 05:59:59'),
