@@ -9,6 +9,7 @@ tags: [LEFT JOIN, SUM, COALESCE, GROUP BY, つまずき]
 statement: |
   すべての会員について、購入金額の合計を求めてください。購入金額は、キャンセルされていない注文（`status` が `'cancelled'` 以外）の `quantity * unit_price` の合計です。購入がない会員（注文がない、またはキャンセルのみ）の購入金額は 0 とします。
 
+  - 使うテーブル: `users`、`orders`、`order_items`
   - 出力する列は `id`（会員ID）、`name`（氏名）、`total_amount`（購入金額）の 3 列（この順）
   - `total_amount` の大きい順に並べ、同じ場合は会員ID（`id`）の小さい順
 answers:

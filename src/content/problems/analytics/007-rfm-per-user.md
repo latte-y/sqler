@@ -9,6 +9,7 @@ tags: [GROUP BY, MAX, COUNT, SUM]
 statement: |
   RFM 分析の元になる集計として、キャンセルされていない注文（`status` が `'cancelled'` 以外）について、会員ごとの最終購入日・購入回数・購入金額を求めてください。購入金額は注文明細の `quantity * unit_price` の合計とします。
 
+  - 使うテーブル: `orders`、`order_items`
   - 出力する列は `user_id`、`last_ordered_at`（最終購入日）、`order_count`（購入回数）、`total_amount`（購入金額）の 4 列（この順）
   - 購入のない会員（注文がない、またはキャンセルのみ）は出力しない
   - 注文明細が 1 件もない注文は対象外（`order_count` にも数えない）

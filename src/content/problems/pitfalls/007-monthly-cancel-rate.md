@@ -9,6 +9,7 @@ tags: [GROUP BY, COUNT, ROUND, CASE, TO_CHAR, 日付, つまずき]
 statement: |
   注文日（`ordered_at`）の月ごとに、注文数・キャンセルされた注文数・キャンセル率を求めてください。キャンセルされた注文とは `status` が `'cancelled'` の注文です。
 
+  - 使うテーブル: `orders`
   - 出力する列は `order_month`（`'2025-03'` のような `YYYY-MM` 形式の文字列）、`total_orders`（注文数）、`cancelled_orders`（キャンセル数）、`cancel_rate`（キャンセル率。キャンセル数 ÷ 注文数 × 100 を、小数第 1 位まで・四捨五入）の 4 列（この順）
   - 注文が 1 件もない月は出力しない
   - 月の古い順に並べる

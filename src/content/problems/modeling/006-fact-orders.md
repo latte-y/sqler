@@ -9,6 +9,7 @@ tags: [CREATE TABLE AS, GROUP BY, ファクト, 粒度, データモデリング
 statement: |
   前の問題は注文明細 1 行ごとのファクトでした。今度は、注文 1 件を 1 行にしたファクトテーブル `fact_orders` を作ってください。
 
+  - 使うテーブル: `orders`、`order_items`
   - テーブル名は `fact_orders`
   - 列は `order_id`（注文ID）、`order_date`（注文日）、`customer_id`（注文した会員のID）、`status`（注文状態）、`item_count`（その注文の `quantity` の合計）、`order_amount`（その注文の `quantity * unit_price` の合計）の 6 列（この順）
   - キャンセルされた注文も含める（`status` で区別できるようにする）

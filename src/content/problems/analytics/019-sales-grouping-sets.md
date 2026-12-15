@@ -9,6 +9,7 @@ tags: [GROUPING SETS, GROUPING, GROUP BY, 自己結合, COALESCE, TO_CHAR]
 statement: |
   売上を「親カテゴリ別」「月別」「全体」の 3 つの単位で集計し、1 つの表にまとめて出力してください。3 つの集計は、別々のクエリをつなぐのではなく、1 回の集計で出すことを想定しています。
 
+  - 使うテーブル: `categories`、`products`、`orders`、`order_items`
   - 売上は、キャンセルされていない注文（`status` が `'cancelled'` 以外）の注文明細について、`quantity * unit_price` を合計したもの。注文明細のない注文は売上に含まれない
   - 親カテゴリは、商品が属するカテゴリに親がある（`parent_id` が NULL でない）場合はその親カテゴリ、親がない（最上位のカテゴリに直接属している）場合はそのカテゴリ自身
   - 月は、注文日 `ordered_at` の年月（`'YYYY-MM'` の文字列）

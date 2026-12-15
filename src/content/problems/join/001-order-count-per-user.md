@@ -9,6 +9,7 @@ tags: [LEFT JOIN, GROUP BY, COUNT]
 statement: |
   すべての会員について、キャンセルされていない注文（`status` が `cancelled` 以外）の件数を求めてください。
 
+  - 使うテーブル: `users`、`orders`
   - 出力する列は `id`（会員ID）、`name`（氏名）、`order_count`（注文件数）の 3 列（この順）
   - 注文が 1 件もない会員も、`order_count` を 0 として結果に含める
   - キャンセルされた注文しかない会員も 0 件として含める

@@ -9,6 +9,7 @@ tags: ["NULL", IS NULL, WHERE, つまずき]
 statement: |
   東京都に住んでいない会員を取り出してください。都道府県が未登録（`prefecture` が NULL）の会員も、東京都に住んでいるとは言えないので対象に含めます。
 
+  - 使うテーブル: `users`
   - 出力する列は `id`（会員ID）、`name`（氏名）、`prefecture`（都道府県）の 3 列（この順）
   - 会員ID（`id`）の小さい順に並べる
 answers:

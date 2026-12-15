@@ -9,6 +9,7 @@ tags: [COALESCE, "NULL", TO_CHAR]
 statement: |
   会員一覧画面に表示するデータを作ります。都道府県（`prefecture`）や生年月日（`birth_date`）が未登録（NULL）の会員は、空欄ではなく「未設定」と表示します。実務では、管理画面や帳票で NULL をそのまま出さないために使う書き方です。
 
+  - 使うテーブル: `users`
   - 出力する列は `id`、`name`、`prefecture`（NULL のときは `'未設定'`）、`birth_date`（`'1988-04-12'` のような `YYYY-MM-DD` 形式の文字列。NULL のときは `'未設定'`）の 4 列（この順）
   - 会員ID（`id`）の小さい順に並べる
   - 全会員を出力する

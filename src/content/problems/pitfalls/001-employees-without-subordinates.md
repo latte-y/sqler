@@ -9,6 +9,7 @@ tags: [NOT IN, "NULL", NOT EXISTS, サブクエリ, つまずき]
 statement: |
   部下が 1 人もいない社員（ほかの社員の上司になっていない社員）を取り出してください。
 
+  - 使うテーブル: `employees`
   - 出力する列は `id`（社員ID）、`name`（氏名）の 2 列（この順）
   - 社員ID（`id`）の小さい順に並べる
 answers:

@@ -9,6 +9,7 @@ tags: [ウィンドウ関数, AVG, PARTITION BY, ROUND]
 statement: |
   部署に所属している社員について、その社員が所属する部署の平均給与と、自分の給与との差を求めてください。
 
+  - 使うテーブル: `employees`
   - 対象は部署に所属している社員のみ（`department_id` が NULL の社員は出力しない）
   - 出力する列は `name`、`department_id`、`salary`、`dept_avg_salary`（部署の平均給与）、`salary_diff`（`salary - dept_avg_salary`）の 5 列（この順）
   - `dept_avg_salary` は部署内の全社員（本人を含む）の `salary` の平均を、小数第 1 位で四捨五入した整数にする

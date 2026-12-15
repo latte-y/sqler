@@ -9,6 +9,7 @@ tags: [CREATE TABLE AS, LEFT JOIN, ワイドテーブル, 非正規化, デー�
 statement: |
   BI ツールやアナリストが JOIN なしで読める、注文明細・会員・商品・カテゴリを 1 つにまとめた分析用のワイドテーブル（One Big Table）`wide_sales` を作ってください。実務では、毎朝のバッチで作り直し、ダッシュボードの元データにします。
 
+  - 使うテーブル: `users`、`categories`、`products`、`orders`、`order_items`
   - テーブル名は `wide_sales`
   - 列は次の 9 列（この順）
     - `order_item_id`: 注文明細のID

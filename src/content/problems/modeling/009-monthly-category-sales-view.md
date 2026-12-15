@@ -9,6 +9,7 @@ tags: [CREATE VIEW, GROUP BY, TO_CHAR, ビュー, データモデリング]
 statement: |
   月別・カテゴリ別の売上を、いつでも最新の状態で読めるビュー `v_monthly_category_sales` を作ってください。
 
+  - 使うテーブル: `categories`、`products`、`orders`、`order_items`
   - ビュー名は `v_monthly_category_sales`
   - 列は `sales_month`（注文月。`'2025-01'` のような `YYYY-MM` の文字列）、`category_name`（商品が属するカテゴリの名前。親カテゴリにはまとめない）、`sales_amount`（売上金額の合計）の 3 列（この順）
   - 売上金額は、キャンセルされていない注文（`status` が `'cancelled'` 以外）の注文明細の `quantity * unit_price` を合計したもの

@@ -9,6 +9,7 @@ tags: [LEFT JOIN, COUNT, GROUP BY, つまずき]
 statement: |
   すべてのカテゴリ（親カテゴリも含む。商品が 1 件もないカテゴリもあります）について、そのカテゴリに属する商品の数を求めてください。商品が 1 件もないカテゴリは商品数 0 として出力します。
 
+  - 使うテーブル: `categories`、`products`
   - 出力する列は `id`（カテゴリID）、`name`（カテゴリ名）、`product_count`（商品数）の 3 列（この順）
   - カテゴリID（`id`）の小さい順に並べる
 answers:

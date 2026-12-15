@@ -9,6 +9,7 @@ tags: [LEFT JOIN, IS NULL]
 statement: |
   一度も注文をしていない会員を取り出してください。注文の状態（キャンセルを含む）は問いません。`LEFT JOIN` を使って解いてみましょう。
 
+  - 使うテーブル: `users`、`orders`
   - 出力する列は `id`（会員ID）、`name`（氏名）の 2 列（この順）
   - 会員ID（`id`）の小さい順に並べる
 answers:

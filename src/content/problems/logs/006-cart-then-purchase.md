@@ -9,6 +9,7 @@ tags: [CTE, MIN, JOIN, 日付]
 statement: |
   会員ごとに、最初の `add_to_cart` より後に `purchase` した会員を取り出し、カートに入れてから購入するまでの時間（分）を求めてください。
 
+  - 使うテーブル: `events`
   - 基準は、その会員の最初の `add_to_cart` の `event_time`（`first_cart_at`）
   - 購入の日時は、`first_cart_at` より後（`first_cart_at` と同じ日時は含めない）にある `purchase` のうち、最も早いものの `event_time`（`purchased_at`）。`first_cart_at` より前にした購入は無視する
   - カートに入れた後の購入が 1 件もない会員は出力しない（カートに入れていない会員も、購入より後にしかカートに入れていない会員も出さない）

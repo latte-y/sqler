@@ -9,6 +9,7 @@ tags: [ウィンドウ関数, FIRST_VALUE, PARTITION BY]
 statement: |
   部署に所属している社員の一覧に、その社員が所属する部署で最初に入社した社員の名前を付けてください。
 
+  - 使うテーブル: `employees`
   - 対象は部署に所属している社員のみ（`department_id` が NULL の社員は出力しない）
   - 「最初に入社した社員」は、部署内で `hired_at` が最も早い社員。入社日が同じ場合は `id` が小さい方とする
   - 出力する列は `id`、`name`、`department_id`、`hired_at`、`first_hired_name`（部署で最初に入社した社員の名前）の 5 列（この順）

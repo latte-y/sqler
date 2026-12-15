@@ -9,6 +9,7 @@ tags: [COUNT, GROUP BY, JOIN, つまずき]
 statement: |
   カテゴリごとに、そのカテゴリの商品を購入した会員が何人いるかを求めてください。購入はキャンセルされていない注文（`status` が `'cancelled'` 以外）だけを対象にし、同じ会員が同じカテゴリの商品を何度買っても 1 人と数えます。
 
+  - 使うテーブル: `categories`、`products`、`orders`、`order_items`
   - 購入のないカテゴリは出力しない
   - 出力する列は `category_id`（カテゴリID）、`name`（カテゴリ名）、`buyer_count`（購入者数）の 3 列（この順）
   - `buyer_count` の大きい順に並べ、同じ場合は `category_id` の小さい順

@@ -9,6 +9,7 @@ tags: [ROW_NUMBER, ウィンドウ関数, CTE, PARTITION BY]
 statement: |
   会員ごとに、直近に見たページを新しい順に 3 件取り出してください。「最近見た商品」をアプリに表示したり、おすすめを出したりするときの元データになります。
 
+  - 使うテーブル: `events`
   - 対象は `event_name = 'page_view'` のイベントだけ。「新しい」は `event_time` の降順で決める（同じ会員で `event_time` が同じイベントはない）
   - 会員ごとに最新の 1 件から順に、`view_rank` を 1、2、3 とし、3 位までの行を出力する。`page_view` が 3 件に満たない会員は、ある分だけ出力する
   - 出力する列は `user_id`、`view_rank`、`event_time`、`page_path` の 4 列（この順）
