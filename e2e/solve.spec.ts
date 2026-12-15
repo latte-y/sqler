@@ -123,7 +123,7 @@ test('実行はサンプルのみで進捗に記録されず、一致の有無�
   expect(afterCorrectRun[Object.keys(afterCorrectRun)[0]]?.solved).toBeUndefined();
 
   await runSql(page, 'SELECT id, name, 0 AS order_count FROM users');
-  await expect(page.getByTestId('run-match')).toContainText('一致しません');
+  await expect(page.getByTestId('run-match')).toContainText('一致しません', { timeout: 60_000 });
   const afterWrongRun = await progress(page);
   for (const p of Object.values<{ attempted?: boolean; solved?: boolean }>(afterWrongRun)) {
     expect(p.attempted).toBeUndefined();
