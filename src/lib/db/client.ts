@@ -119,7 +119,7 @@ export class SqlRunner {
   }
 
   /**
-   * 全テストケース（サンプル → 隠し 1 → 隠し 2）で順に実行する。
+   * 全テストケース（サンプル → 隠し 1 → 隠し 2 → 隠し 3）で順に実行する。
    * エラー・タイムアウトなどが出たらそこで止める（各ケースに個別のタイムアウトがかかる）。
    */
   submit(dataset: DatasetName, sql: string, onProgress?: (p: SubmitProgress) => void): Promise<CaseRun[]> {

@@ -312,7 +312,7 @@ export default function Workspace({ slug, title, courseId, courseTitle, dataset,
               <p className="text-sm text-mute">
                 サンプル（テストケース 1）の期待される出力です。「実行」の結果と見比べられます。
                 <span className="block">
-                  「実行」はサンプルだけで動かし、進捗には記録しません。「提出」はサンプルと隠し 2 種の計 3 ケースで採点します。
+                  「実行」はサンプルだけで動かし、進捗には記録しません。「提出」はサンプルと隠し 3 種の計 4 ケースで採点します。
                 </span>
               </p>
               <ResultTable result={expectedCases.sample} caption="サンプルの期待される出力" />
